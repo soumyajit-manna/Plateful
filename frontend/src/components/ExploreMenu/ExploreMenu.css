@@ -155,7 +155,7 @@
 }
 
 .explore-menu-item {
-    flex: 0 0 clamp(112px, 13vw, 144px);
+    flex: 0 0 clamp(146px, 15vw, 174px);
     scroll-snap-align: start;
     animation: menu-card-enter 520ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
@@ -166,10 +166,10 @@
     width: 100%;
     flex-direction: column;
     align-items: stretch;
-    padding: 8px 8px 12px;
+    padding: 7px;
     overflow: hidden;
     border: 1px solid transparent;
-    border-radius: 20px;
+    border-radius: 22px;
     color: var(--menu-ink);
     background: transparent;
     cursor: pointer;
@@ -184,9 +184,9 @@
 }
 
 .explore-menu-card.is-selected {
-    border-color: rgba(83, 96, 71, 0.36);
+    border-color: rgba(83, 96, 71, 0.52);
     background: #f7f7ee;
-    box-shadow: 0 10px 25px rgba(55, 66, 43, 0.1);
+    box-shadow: 0 12px 28px rgba(55, 66, 43, 0.15);
 }
 
 .explore-menu-image-wrap,
@@ -194,10 +194,9 @@
     position: relative;
     display: grid;
     width: 100%;
-    aspect-ratio: 1.08;
-    place-items: center;
+    aspect-ratio: 0.96;
     overflow: hidden;
-    border-radius: 15px;
+    border-radius: 17px;
     background: #f2e7dc;
 }
 
@@ -213,34 +212,54 @@
     transform: scale(1.07);
 }
 
-.explore-menu-card.is-selected .explore-menu-image-wrap img {
+.explore-menu-card.is-selected .explore-menu-image-wrap img,
+.explore-menu-card.is-selected .explore-menu-all-icon img {
     filter: saturate(1.08);
 }
 
 .explore-menu-all-icon {
-    color: #fffaf5;
-    background:
-        radial-gradient(circle at 84% 12%, rgba(224, 229, 205, 0.5), transparent 31%),
-        linear-gradient(145deg, #687656, #46533b);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 3px;
+    padding: 3px;
+    background: #536047;
 }
 
-.explore-menu-all-icon svg {
-    width: 42px;
-    height: 42px;
-    fill: currentColor;
-    filter: drop-shadow(0 5px 8px rgba(78, 35, 25, 0.2));
-    transition: transform 350ms ease;
+.explore-menu-all-icon img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 12px;
+    object-fit: cover;
+    transition: transform 450ms cubic-bezier(0.2, 0.7, 0.2, 1), filter 300ms ease;
 }
 
-.explore-menu-card:hover .explore-menu-all-icon svg {
-    transform: rotate(-8deg) scale(1.06);
+.explore-menu-card:hover .explore-menu-all-icon img {
+    transform: scale(1.06);
+}
+
+.explore-menu-image-shade {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(31, 40, 27, 0.03) 24%, rgba(31, 40, 27, 0.78) 100%);
+    pointer-events: none;
+}
+
+.explore-menu-card-content {
+    position: absolute;
+    z-index: 1;
+    right: 12px;
+    bottom: 12px;
+    left: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
 }
 
 .explore-menu-card-name {
     display: block;
-    margin-top: 12px;
     overflow: hidden;
-    font-size: 13px;
+    color: #fffdf7;
+    font-size: 14px;
     font-weight: 600;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -248,22 +267,21 @@
 
 .explore-menu-card-hint {
     display: block;
-    margin-top: 4px;
-    color: #9a8b81;
+    color: rgba(255, 253, 247, 0.78);
     font-size: 10px;
     font-weight: 450;
     transition: color 180ms ease;
 }
 
 .explore-menu-card.is-selected .explore-menu-card-hint {
-    color: var(--menu-accent);
+    color: #e3cf98;
     font-weight: 600;
 }
 
 .explore-menu-card-check {
     position: absolute;
-    top: 8px;
-    right: 8px;
+    top: 9px;
+    right: 9px;
     display: grid;
     width: 25px;
     height: 25px;
@@ -294,8 +312,8 @@
 }
 
 .explore-menu-all-card .explore-menu-card-check {
-    top: 16px;
-    right: 16px;
+    top: 12px;
+    right: 12px;
 }
 
 .explore-menu-card:focus-visible,
@@ -380,17 +398,11 @@
     }
 
     .explore-menu-item {
-        flex-basis: 116px;
+        flex-basis: 138px;
     }
 
     .explore-menu-card {
-        padding: 7px 7px 10px;
-        border-radius: 17px;
-    }
-
-    .explore-menu-card-name {
-        margin-top: 10px;
-        font-size: 12px;
+        border-radius: 19px;
     }
 
     .explore-menu-scroll-button {
@@ -401,7 +413,7 @@
 
 @media (max-width: 380px) {
     .explore-menu-item {
-        flex-basis: 108px;
+        flex-basis: 128px;
     }
 }
 

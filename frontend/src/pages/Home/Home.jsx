@@ -1,18 +1,63 @@
 import './Home.css'
 import Header from '../../components/Header/Header'
 import ExploreMenu from '../../components/ExploreMenu/ExploreMenu'
-import { useState } from 'react'
+import FoodItem from '../../components/FoodItem/FoodItem'
+import { useContext, useState } from 'react'
 import FoodDisplay from '../../components/FoodDisplay/FoodDisplay'
 import AppDownload from '../../components/AppDownload/AppDownload'
+import MobileCartBar from '../../components/MobileCartBar/MobileCartBar'
+import FoodDetailsSheet from '../../components/FoodDetailsSheet/FoodDetailsSheet'
+import { StoreContext } from '../../context/StoreContext'
 
 const Home = () => {
 
     const [category, setCategory] = useState('All')
+    const [selectedDish, setSelectedDish] = useState(null)
+    const { food_list } = useContext(StoreContext)
+    const featuredDish = food_list.find((item) => item.name?.trim().toLowerCase() === 'chicken oriental pizza')
+        || food_list.find((item) => item.category?.toLowerCase() === 'pizza')
+        || food_list.find((item) => item.name?.trim().toLowerCase() === 'crispy chicken')
+        || food_list.find((item) => item.category?.toLowerCase() === 'chicken')
+        || food_list[0]
+
     return (
         <div className="home-page">
             <Header />
+            {featuredDish && (
+                <section className="home-featured" aria-labelledby="home-featured-title">
+                    <div className="home-featured-heading">
+                        <div>
+                            <p className="home-featured-eyebrow">
+                                <span aria-hidden="true">✦</span>
+                                A LITTLE MENU SPOTLIGHT
+                            </p>
+                            <h2 id="home-featured-title">Meet your next <span>favorite.</span></h2>
+                        </div>
+                        <p>A closer look at something delicious from the menu.</p>
+                    </div>
+                    <div className="home-featured-card">
+                        <FoodItem
+                            id={featuredDish._id}
+                            name={featuredDish.name}
+                            description={featuredDish.description}
+                            price={featuredDish.price}
+                            image={featuredDish.image}
+                            imageUrl={featuredDish.name?.trim().toLowerCase() === 'chicken oriental pizza'
+                                ? '/chicken-oriental-pizza-pexels.jpg'
+                                : undefined}
+                            category={featuredDish.category}
+                            imagePriority
+                            onOpenDetails={setSelectedDish}
+                        />
+                    </div>
+                </section>
+            )}
             <ExploreMenu category={category} setCategory={setCategory} />
-            <FoodDisplay category={category} />
+            <FoodDisplay
+                category={category}
+                setCategory={setCategory}
+                onOpenDetails={setSelectedDish}
+            />
             <section className="home-how" id="how-it-works" aria-labelledby="home-how-title">
                 <div className="home-how-panel">
                     <div className="home-how-heading">
@@ -148,6 +193,11 @@ const Home = () => {
                 </div>
             </section>
             <AppDownload />
+            <MobileCartBar />
+            <FoodDetailsSheet
+                dish={selectedDish}
+                onClose={() => setSelectedDish(null)}
+            />
         </div>
     )
 }

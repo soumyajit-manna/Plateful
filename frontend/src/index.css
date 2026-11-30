@@ -40,6 +40,12 @@ a{
   margin: auto;
 }
 
+.app-page--cart,
+.app-page--order,
+.app-page--my-orders {
+  padding-top: clamp(96px, 8.5vw, 112px);
+}
+
 @keyframes fadeIn{
   0%{
     opacity: 0;

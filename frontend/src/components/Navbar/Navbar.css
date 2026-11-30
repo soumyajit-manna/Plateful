@@ -1,24 +1,29 @@
 .navbar {
-    position: sticky;
+    position: fixed;
     z-index: 20;
     top: 0;
+    left: 50%;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 24px;
-    width: 100%;
+    width: min(
+        var(--site-content-max),
+        calc(100% - var(--site-content-gutter) - var(--site-content-gutter))
+    );
     margin: 0;
     padding: 9px 12px 9px 15px;
     overflow: visible;
     border: 0;
-    border-radius: 0;
+    border-radius: 22px;
     color: #fffaf0;
     background:
         radial-gradient(ellipse at 72% -55%, rgba(216, 189, 128, 0.25), transparent 44%),
         linear-gradient(112deg, #303d2a, #46543a 62%, #3b4932);
-    box-shadow: none;
+    box-shadow: 0 12px 30px rgba(24, 31, 20, 0.16);
     backdrop-filter: blur(18px);
     -webkit-backdrop-filter: blur(18px);
+    transform: translateX(-50%);
 }
 
 .navbar::before {

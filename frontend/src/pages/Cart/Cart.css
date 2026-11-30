@@ -1,5 +1,5 @@
 .cart-page {
-    margin: 52px 0 96px;
+    margin: 0 0 96px;
     color: #302d24;
 }
 
@@ -629,8 +629,7 @@
 
 @media (max-width: 700px) {
     .cart-page {
-        margin-top: 38px;
-        margin-bottom: 70px;
+        margin: 0 0 70px;
     }
 
     .cart-page-heading {

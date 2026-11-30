@@ -1,6 +1,6 @@
 .my-orders {
     max-width: var(--site-content-max);
-    margin: 52px auto 110px;
+    margin: 0 auto 110px;
     color: #303127;
 }
 
@@ -623,7 +623,7 @@
 
 @media (max-width: 1000px) {
     .my-orders {
-        margin-top: 42px;
+        margin-top: 0;
     }
 
     .my-order-progress-step {
@@ -637,7 +637,7 @@
 
 @media (max-width: 720px) {
     .my-orders {
-        margin: 38px 0 80px;
+        margin: 0 0 80px;
     }
 
     .my-orders-heading {

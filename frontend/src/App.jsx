@@ -1,10 +1,10 @@
 import Navbar from './components/Navbar/Navbar'
-import { Route, Routes } from 'react-router-dom'
+import { Route, Routes, useLocation } from 'react-router-dom'
 import Home from './pages/Home/Home'
 import Cart from './pages/Cart/Cart'
 import PlaceOrder from './pages/PlaceOrder/PlaceOrder'
 import Footer from './components/Footer/Footer'
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useState } from 'react'
 import LoginPopup from './components/LoginPopup/LoginPopup'
 import { Slide, ToastContainer } from 'react-toastify'
 import 'react-toastify/dist/ReactToastify.css'
@@ -48,6 +48,13 @@ const App = () => {
 
   const [showLogin, setShowLogin] = useState(false)
   const [isInitialLoading, setIsInitialLoading] = useState(true)
+  const location = useLocation()
+
+  useLayoutEffect(() => {
+    if (!location.hash) {
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
+    }
+  }, [location.pathname, location.hash])
 
   useEffect(() => {
     const timer = window.setTimeout(() => setIsInitialLoading(false), 1600)
@@ -79,10 +86,10 @@ const App = () => {
         <Navbar setShowLogin={setShowLogin} />
         <Routes>
           <Route path='/' element={<Home />} />
-          <Route path='/cart' element={<div className="app-page"><Cart /></div>} />
-          <Route path='/order' element={<div className="app-page"><PlaceOrder /></div>} />
+          <Route path='/cart' element={<div className="app-page app-page--cart"><Cart /></div>} />
+          <Route path='/order' element={<div className="app-page app-page--order"><PlaceOrder /></div>} />
           <Route path='/verify' element={<div className="app-page"><Verify /></div>} />
-          <Route path='/myorders' element={<div className="app-page"><MyOrders /></div>} />
+          <Route path='/myorders' element={<div className="app-page app-page--my-orders"><MyOrders /></div>} />
         </Routes>
       </div>
       <Footer />

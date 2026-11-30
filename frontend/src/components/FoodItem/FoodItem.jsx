@@ -1,41 +1,61 @@
 import { useContext } from 'react';
 import './FoodItem.css';
 import { StoreContext } from '../../context/StoreContext';
+import { toast } from 'react-toastify';
 
-const FoodItem = ({ id, name, price, description, image, category, imagePriority = false, style }) => {
+const FoodItem = ({
+    id,
+    name,
+    price,
+    description,
+    image,
+    imageUrl,
+    category,
+    imagePriority = false,
+    style,
+    onOpenDetails,
+}) => {
     const { cartItems, addToCart, removeFromCart, url } = useContext(StoreContext);
     const quantity = cartItems[id] || 0;
+    const openDetails = () => {
+        onOpenDetails?.({ id, name, price, description, image, imageUrl, category });
+    };
 
     return (
         <article className='food-item' style={style}>
             <div className='food-item-img-container'>
-                <img
-                    className='food-item-image'
-                    src={`${url}/images/${image}`}
-                    alt=''
-                    loading='eager'
-                    fetchpriority={imagePriority ? 'high' : 'auto'}
-                    decoding='async'
-                />
-                <span className='food-item-image-shade' aria-hidden='true' />
+                <button
+                    className='food-item-image-trigger'
+                    type='button'
+                    aria-label={`View details for ${name}`}
+                    aria-haspopup='dialog'
+                    onClick={openDetails}
+                >
+                    <img
+                        className='food-item-image'
+                        src={imageUrl || `${url}/images/${image}`}
+                        alt=''
+                        loading={imagePriority ? 'eager' : 'lazy'}
+                        decoding='async'
+                    />
+                    <span className='food-item-image-shade' aria-hidden='true' />
+                </button>
                 <div className='food-item-image-meta'>
                     {category && <span className='food-item-category'>{category}</span>}
-                    <span className='food-item-rating' role='img' aria-label='Customer rating stars'>
-                        <svg className='food-item-rating-stars' viewBox='0 0 120 24' aria-hidden='true'>
-                            <path d='M12 1.5 15.1 8.3 22.4 9.2 17.1 14.3 18.3 21.5 12 18.1 5.7 21.5 6.9 14.3 1.6 9.2 8.9 8.3Z' />
-                            <path d='M12 1.5 15.1 8.3 22.4 9.2 17.1 14.3 18.3 21.5 12 18.1 5.7 21.5 6.9 14.3 1.6 9.2 8.9 8.3Z' transform='translate(24 0)' />
-                            <path d='M12 1.5 15.1 8.3 22.4 9.2 17.1 14.3 18.3 21.5 12 18.1 5.7 21.5 6.9 14.3 1.6 9.2 8.9 8.3Z' transform='translate(48 0)' />
-                            <path d='M12 1.5 15.1 8.3 22.4 9.2 17.1 14.3 18.3 21.5 12 18.1 5.7 21.5 6.9 14.3 1.6 9.2 8.9 8.3Z' transform='translate(72 0)' />
-                            <path d='M12 1.5 15.1 8.3 22.4 9.2 17.1 14.3 18.3 21.5 12 18.1 5.7 21.5 6.9 14.3 1.6 9.2 8.9 8.3Z' transform='translate(96 0)' fill='none' stroke='currentColor' strokeWidth='2' />
-                        </svg>
-                    </span>
                 </div>
             </div>
 
             <div className='food-item-info'>
-                <div className='food-item-name-rating'>
-                    <h3>{name}</h3>
-                </div>
+                <h3 className='food-item-name'>
+                    <button
+                        className='food-item-details-trigger'
+                        type='button'
+                        aria-haspopup='dialog'
+                        onClick={openDetails}
+                    >
+                        {name}
+                    </button>
+                </h3>
                 <p className='food-item-desc'>{description}</p>
                 <div className='food-item-footer'>
                     <p className='food-item-price'><span>₹</span>{price}</p>
@@ -44,7 +64,10 @@ const FoodItem = ({ id, name, price, description, image, category, imagePriority
                             className='food-item-add'
                             type='button'
                             aria-label={`Add ${name} to cart`}
-                            onClick={() => addToCart(id)}
+                            onClick={() => {
+                                addToCart(id)
+                                toast.success(`${name} added to your cart`)
+                            }}
                         >
                             <span className='food-item-add-icon' aria-hidden='true'>
                                 <svg viewBox='0 0 24 24'>

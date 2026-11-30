@@ -95,20 +95,20 @@ const ExploreMenu = ({ category, setCategory }) => {
                             aria-pressed={category === 'All'}
                             onClick={() => setCategory('All')}
                         >
-                            <span className='explore-menu-all-icon' aria-hidden='true'>
-                                <svg viewBox='0 0 48 48'>
-                                    <rect x='9' y='9' width='12' height='12' rx='4' />
-                                    <rect x='27' y='9' width='12' height='12' rx='4' />
-                                    <rect x='9' y='27' width='12' height='12' rx='4' />
-                                    <rect x='27' y='27' width='12' height='12' rx='4' />
-                                </svg>
-                            </span>
-                            <span className='explore-menu-card-name'>All dishes</span>
-                            <span className='explore-menu-card-hint'>
-                                {category === 'All' ? 'Selected' : 'View dishes'}
-                            </span>
-                            <span className='explore-menu-card-check' aria-hidden='true'>
-                                <svg viewBox='0 0 16 16'><path d='m3.5 8 3 3 6-6' /></svg>
+                            <span className='explore-menu-all-icon'>
+                                {menu_list.slice(0, 4).map((item) => (
+                                    <img key={item.menu_name} src={item.menu_image} alt='' />
+                                ))}
+                                <span className='explore-menu-image-shade' />
+                                <span className='explore-menu-card-content'>
+                                    <span className='explore-menu-card-name'>All dishes</span>
+                                    <span className='explore-menu-card-hint'>
+                                        {category === 'All' ? 'Selected' : 'Explore menu'}
+                                    </span>
+                                </span>
+                                <span className='explore-menu-card-check' aria-hidden='true'>
+                                    <svg viewBox='0 0 16 16'><path d='m3.5 8 3 3 6-6' /></svg>
+                                </span>
                             </span>
                         </button>
                     </li>
@@ -130,13 +130,16 @@ const ExploreMenu = ({ category, setCategory }) => {
                                 >
                                     <span className='explore-menu-image-wrap'>
                                         <img src={item.menu_image} alt='' />
+                                        <span className='explore-menu-image-shade' aria-hidden='true' />
+                                        <span className='explore-menu-card-content'>
+                                            <span className='explore-menu-card-name'>{item.menu_name}</span>
+                                            <span className='explore-menu-card-hint'>
+                                                {isSelected ? 'Selected' : 'Explore category'}
+                                            </span>
+                                        </span>
                                         <span className='explore-menu-card-check' aria-hidden='true'>
                                             <svg viewBox='0 0 16 16'><path d='m3.5 8 3 3 6-6' /></svg>
                                         </span>
-                                    </span>
-                                    <span className='explore-menu-card-name'>{item.menu_name}</span>
-                                    <span className='explore-menu-card-hint'>
-                                        {isSelected ? 'Selected' : 'View dishes'}
                                     </span>
                                 </button>
                             </li>

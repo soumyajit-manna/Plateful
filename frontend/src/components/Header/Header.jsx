@@ -1,21 +1,57 @@
 import './Header.css'
-import { assets } from '../../assets/assets'
+import { useEffect, useRef, useState } from 'react'
 
 const Header = () => {
+    const [prefersReducedMotion, setPrefersReducedMotion] = useState(() =>
+        typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    )
+    const backgroundVideoRef = useRef(null)
+
+    useEffect(() => {
+        const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)')
+        const updateMotionPreference = () => setPrefersReducedMotion(motionPreference.matches)
+
+        motionPreference.addEventListener('change', updateMotionPreference)
+        return () => motionPreference.removeEventListener('change', updateMotionPreference)
+    }, [])
+
+    useEffect(() => {
+        if (prefersReducedMotion) backgroundVideoRef.current?.pause()
+    }, [prefersReducedMotion])
+
     return (
         <section className="header">
+            <div className="header-backdrop" aria-hidden="true">
+                <video
+                    key={prefersReducedMotion ? 'reduced-motion' : 'motion'}
+                    ref={backgroundVideoRef}
+                    className="header-background-video"
+                    autoPlay={!prefersReducedMotion}
+                    muted
+                    loop
+                    playsInline
+                    preload={prefersReducedMotion ? 'none' : 'auto'}
+                    poster="/chef-plating-poster.jpg"
+                >
+                    <source src="/chef-plating.mp4" type="video/mp4" />
+                </video>
+                <img
+                    className="header-background-poster"
+                    src="/chef-plating-poster.jpg"
+                    alt=""
+                />
+            </div>
             <div className="header-copy">
                 <p className="header-eyebrow">
                     <span className="header-eyebrow-mark" aria-hidden="true">✦</span>
-                    A LITTLE JOY, SERVED FRESH
+                    A LITTLE JOY, MADE FOR YOU
                 </p>
                 <h1>
                     Your next
                     <span>great meal.</span>
                 </h1>
                 <p className="header-description">
-                    Explore feel-good comfort food, flavorful favorites, and little treats
-                    made for your kind of day.
+                    Find feel-good favorites and a little treat for your day.
                 </p>
                 <div className="header-actions">
                     <a className="header-primary-action" href="#explore-menu">
@@ -27,36 +63,16 @@ const Header = () => {
                     </a>
                 </div>
                 <div className="header-note">
-                    <span className="header-note-icon" aria-hidden="true">♡</span>
+                    <span className="header-note-icon" aria-hidden="true">✦</span>
                     <span>
-                        <strong>Good food, good mood.</strong>
-                        <small>Find something to love today</small>
+                        <strong>Freshly made</strong>
+                        <small>Feel-good favorites for your day</small>
                     </span>
                 </div>
             </div>
-
-            <div className="header-visual">
-                <div className="header-image-frame">
-                    <img
-                        className="header-image"
-                        src={assets.header_img}
-                        alt="Bengali-style thali with rice, fish curry, vegetables, and traditional sides"
-                        loading="eager"
-                        fetchpriority="high"
-                        decoding="async"
-                    />
-                    <div className="header-image-shade" aria-hidden="true" />
-                    <div className="header-image-caption">
-                        <span className="header-caption-dot" aria-hidden="true" />
-                        <span>Make today delicious</span>
-                    </div>
-                </div>
-                <div className="header-floating-note" aria-hidden="true">
-                    <span>✦</span>
-                    Your next favorite
-                </div>
-                <span className="header-orbit header-orbit-one" aria-hidden="true" />
-                <span className="header-orbit header-orbit-two" aria-hidden="true" />
+            <div className="header-floating-note" aria-hidden="true">
+                <span>✦</span>
+                Your next favorite
             </div>
         </section>
     )
