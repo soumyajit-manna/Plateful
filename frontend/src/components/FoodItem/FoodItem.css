@@ -332,28 +332,45 @@
     }
 
     .food-item-price {
-        font-size: 22px;
+        font-size: 16px;
+        letter-spacing: -0.08em;
+    }
+
+    .food-item-price span {
+        font-size: 10px;
+    }
+
+    .food-item-footer {
+        gap: 2px;
     }
 
     .food-item-add {
-        min-height: 36px;
-        gap: 5px;
-        padding: 3px 9px 3px 4px;
+        flex-shrink: 0;
+        min-height: 34px;
+        gap: 3px;
+        padding: 2px 7px 2px 3px;
         font-size: 10px;
     }
 
     .food-item-add-icon {
-        width: 28px;
-        height: 28px;
+        width: 24px;
+        height: 24px;
     }
 
     .food-item-counter {
-        gap: 4px;
+        flex-shrink: 0;
+        gap: 1px;
+        padding: 2px;
     }
 
     .food-item-counter button {
-        width: 28px;
-        height: 28px;
+        width: 24px;
+        height: 24px;
+    }
+
+    .food-item-counter span {
+        min-width: 8px;
+        font-size: 10px;
     }
 }
 
