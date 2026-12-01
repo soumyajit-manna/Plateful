@@ -464,15 +464,7 @@
 
     .app-download::before {
         background:
-            linear-gradient(
-                180deg,
-                #f8f3e7 0%,
-                #f8f3e7 calc(50% - 1px),
-                rgba(83, 96, 71, 0.16) calc(50% - 1px),
-                rgba(83, 96, 71, 0.16) calc(50% + 1px),
-                #e4e9d8 calc(50% + 1px),
-                #dce4d0 100%
-            );
+            linear-gradient(108deg, #f8f3e7 0%, #f8f3e7 44%, #e5e9db 44%, #dce4d0 100%);
     }
 
     .app-download-eyebrow {
