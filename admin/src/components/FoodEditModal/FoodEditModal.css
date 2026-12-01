@@ -1,0 +1,173 @@
+.food-edit-modal {
+    width: min(620px, calc(100vw - 28px));
+    max-width: 620px;
+    max-height: min(90vh, 820px);
+    margin: auto;
+    padding: 0;
+    overflow: auto;
+    border: 1px solid var(--plateful-line);
+    border-radius: 22px;
+    color: var(--plateful-ink);
+    background: var(--plateful-paper);
+    box-shadow: 0 24px 80px rgba(30, 36, 27, 0.3);
+}
+
+.food-edit-modal::backdrop {
+    background: rgba(32, 37, 28, 0.55);
+    backdrop-filter: blur(4px);
+}
+
+.food-edit-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: clamp(20px, 4vw, 32px);
+}
+
+.food-edit-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.food-edit-eyebrow {
+    color: var(--plateful-olive);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.13em;
+}
+
+.food-edit-heading h2 {
+    margin-top: 5px;
+    font-family: "DM Serif Display", Georgia, serif;
+    font-size: 29px;
+    font-weight: 400;
+}
+
+.food-edit-close {
+    width: 36px;
+    height: 36px;
+    border: 1px solid var(--plateful-line);
+    border-radius: 50%;
+    color: var(--plateful-ink);
+    background: #f3f4eb;
+    cursor: pointer;
+    font-size: 22px;
+}
+
+.food-edit-image-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.food-edit-image-row img {
+    width: 88px;
+    height: 76px;
+    border: 1px solid var(--plateful-line);
+    border-radius: 13px;
+    background: #f3f4eb;
+    object-fit: cover;
+}
+
+.food-edit-image-row label {
+    display: inline-flex;
+    min-height: 38px;
+    align-items: center;
+    padding: 0 14px;
+    border: 1px solid var(--plateful-line);
+    border-radius: 999px;
+    color: var(--plateful-olive-dark);
+    background: #f3f4eb;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.food-edit-image-row input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    clip-path: inset(50%);
+}
+
+.food-edit-field {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 6px;
+    color: #58614d;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.food-edit-field input,
+.food-edit-field textarea,
+.food-edit-field select {
+    width: 100%;
+    min-height: 42px;
+    padding: 10px 12px;
+    border: 1px solid var(--plateful-line);
+    border-radius: 11px;
+    outline-color: var(--plateful-olive);
+    color: var(--plateful-ink);
+    background: #fff;
+    font: inherit;
+    font-weight: 400;
+}
+
+.food-edit-field textarea {
+    min-height: 92px;
+    resize: vertical;
+}
+
+.food-edit-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.food-edit-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 4px;
+}
+
+.food-edit-actions button {
+    min-height: 42px;
+    padding: 0 16px;
+    border-radius: 999px;
+    cursor: pointer;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 650;
+}
+
+.food-edit-cancel {
+    border: 1px solid var(--plateful-line);
+    color: var(--plateful-ink);
+    background: transparent;
+}
+
+.food-edit-save {
+    border: 1px solid var(--plateful-olive-dark);
+    color: #fffaf0;
+    background: var(--plateful-olive-dark);
+}
+
+.food-edit-actions button:disabled {
+    cursor: wait;
+    opacity: 0.65;
+}
+
+@media (max-width: 480px) {
+    .food-edit-row {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+}

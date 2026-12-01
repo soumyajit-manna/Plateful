@@ -5,6 +5,35 @@ import path from "path";
 import { uploadsDirectory } from "../utils/uploadStorage.js";
 import { deleteFoodImage, uploadFoodImage } from "../utils/cloudinary.js";
 
+const deleteStoredFoodImage = async (food) => {
+  if (food.imagePublicId) {
+    await deleteFoodImage(food.imagePublicId);
+  } else if (food.image && !/^https?:\/\//i.test(food.image)) {
+    try {
+      await fs.unlink(path.join(uploadsDirectory, path.basename(food.image)));
+    } catch (error) {
+      if (error.code !== "ENOENT") {
+        throw error;
+      }
+      console.warn(`Image file was already missing: ${food.image}`);
+    }
+  }
+};
+
+const getFoodFields = (body) => {
+  const name = typeof body.name === "string" ? body.name.trim() : "";
+  const description =
+    typeof body.description === "string" ? body.description.trim() : "";
+  const category = typeof body.category === "string" ? body.category.trim() : "";
+  const price = Number(body.price);
+
+  if (!name || !description || !category || !Number.isFinite(price) || price <= 0) {
+    return null;
+  }
+
+  return { name, description, category, price };
+};
+
 // all food list
 const listFood = async (req, res) => {
   try {
@@ -56,24 +85,93 @@ const addFood = async (req, res) => {
 const removeFood = async (req, res) => {
   try {
     const food = await foodModel.findById(req.body.id);
-    if (food.imagePublicId) {
-      await deleteFoodImage(food.imagePublicId);
-    } else if (!/^https?:\/\//i.test(food.image)) {
-      try {
-        await fs.unlink(path.join(uploadsDirectory, path.basename(food.image)));
-      } catch (error) {
-        if (error.code !== "ENOENT") {
-          throw error;
-        }
-        console.warn(`Image file was already missing: ${food.image}`);
-      }
+    if (!food) {
+      return res.status(404).json({ success: false, message: "Menu item not found." });
     }
 
+    await deleteStoredFoodImage(food);
     await foodModel.findByIdAndDelete(req.body.id);
     res.json({ success: true, message: "Food Removed" });
   } catch (error) {
     console.log(error);
     res.json({ success: false, message: "Error" });
+  }
+};
+
+const updateFood = async (req, res) => {
+  const { id } = req.body ?? {};
+  if (typeof id !== "string" || !mongoose.isValidObjectId(id)) {
+    return res.status(400).json({ success: false, message: "Choose a valid menu item." });
+  }
+
+  const fields = getFoodFields(req.body ?? {});
+  if (!fields) {
+    return res.status(400).json({
+      success: false,
+      message: "Name, description, category, and a positive price are required.",
+    });
+  }
+
+  let uploadedImage;
+  let updateSaved = false;
+  try {
+    const existingFood = await foodModel.findById(id);
+    if (!existingFood) {
+      return res.status(404).json({ success: false, message: "Menu item not found." });
+    }
+
+    const update = { ...fields };
+    if (req.file) {
+      uploadedImage = await uploadFoodImage(req.file.buffer);
+      update.image = uploadedImage.url;
+      update.imagePublicId = uploadedImage.publicId;
+    }
+
+    const food = await foodModel.findByIdAndUpdate(
+      id,
+      { $set: update },
+      { new: true, runValidators: true }
+    );
+    if (!food) {
+      if (uploadedImage) {
+        try {
+          await deleteFoodImage(uploadedImage.publicId);
+        } catch (cleanupError) {
+          console.error("Could not clean up the new menu image:", cleanupError);
+        }
+        uploadedImage = undefined;
+      }
+      return res.status(404).json({ success: false, message: "Menu item not found." });
+    }
+    updateSaved = true;
+
+    if (uploadedImage) {
+      try {
+        await deleteStoredFoodImage(existingFood);
+      } catch (error) {
+        console.error("Could not remove the previous menu image:", error);
+      }
+    }
+
+    return res.json({
+      success: true,
+      data: food,
+      message: "Menu item updated.",
+    });
+  } catch (error) {
+    if (uploadedImage && !updateSaved) {
+      try {
+        await deleteFoodImage(uploadedImage.publicId);
+      } catch (cleanupError) {
+        console.error("Could not clean up the new menu image:", cleanupError);
+      }
+    }
+
+    console.error("Could not update menu item:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Could not update menu item.",
+    });
   }
 };
 
@@ -117,4 +215,4 @@ const setFoodAvailability = async (req, res) => {
   }
 };
 
-export { listFood, addFood, removeFood, setFoodAvailability };
+export { listFood, addFood, removeFood, setFoodAvailability, updateFood };

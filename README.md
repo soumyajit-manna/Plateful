@@ -120,7 +120,7 @@ The repository does not include a `.env` file. Keep all real credentials in loca
 | `POST /api/user/register`, `/api/user/login` | Create an account or issue a login token |
 | `POST /api/admin/login` | Issue an 8-hour admin token using backend environment credentials |
 | `GET /api/food/list` | Read menu items |
-| `POST /api/food/add`, `/api/food/remove`, `PATCH /api/food/availability` | Admin token required |
+| `POST /api/food/add`, `/api/food/remove`, `PATCH /api/food/availability`, `/api/food/update` | Admin token required |
 | `POST /api/cart/add`, `/remove`, `/get` | Read or change the signed-in user's cart |
 | `POST /api/order/place` | Reprice submitted item IDs from MongoDB and create a Stripe or COD order |
 | `POST /api/order/verify` | Authenticated Stripe Checkout Session verification |
@@ -140,6 +140,7 @@ Cart and user-order routes use customer JWT middleware. Food management and admi
 - Stripe account-level webhook destinations can receive matching events from other projects in the same account. Plateful Checkout Sessions include `metadata.application=plateful-web`; the Plateful webhook acknowledges events without that marker so other projects' payments are not treated as Plateful orders.
 - Cash on delivery is available as a separate payment method. COD orders are created as unpaid and display as cash due on delivery; online orders are not sent to fulfillment until Stripe confirms payment.
 - Admins can mark menu items available or sold out. Sold-out items cannot be added to carts or checked out; the backend rechecks availability when the order is submitted. Existing menu records without an availability field remain available by default.
+- Admins can edit menu names, descriptions, categories, prices, and optionally replace images. Existing images are retained unless a replacement is uploaded.
 - Configure `ADMIN_USERNAME` and a strong `ADMIN_PASSWORD` (at least 16 characters) on the backend Render service only. The admin dashboard stores its short-lived token in tab-scoped session storage; never put admin credentials in the static admin site's environment or frontend code.
 - The API hostname and Render Blueprint service identifiers preserve the old Tomato-era slug. The visible product name is **Plateful**; service hostnames and existing data/file names should only be renamed as a coordinated deployment/data migration.
 

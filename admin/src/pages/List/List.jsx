@@ -3,11 +3,13 @@ import './List.css'
 import { toast } from 'react-toastify';
 import PropTypes from 'prop-types'
 import adminApi from '../../utils/adminApi'
+import FoodEditModal from '../../components/FoodEditModal/FoodEditModal'
 
 const List = ({ url }) => {
 
   const [list, setList] = useState([]);
   const [updatingIds, setUpdatingIds] = useState(() => new Set());
+  const [editingItem, setEditingItem] = useState(null);
 
   const fetchList = useCallback(async () => {
     try {
@@ -107,18 +109,40 @@ const List = ({ url }) => {
                   ? 'Saving…'
                   : item.isAvailable === false ? 'Sold out' : 'Available'}
               </button>
-              <button
-                className="food-remove-button"
-                type="button"
-                aria-label={`Remove ${item.name}`}
-                onClick={() => removeFood(item._id)}
-              >
-                ×
-              </button>
+              <div className="food-item-actions">
+                <button
+                  className="food-edit-button"
+                  type="button"
+                  onClick={() => setEditingItem(item)}
+                >
+                  Edit
+                </button>
+                <button
+                  className="food-remove-button"
+                  type="button"
+                  aria-label={`Remove ${item.name}`}
+                  onClick={() => removeFood(item._id)}
+                >
+                  ×
+                </button>
+              </div>
             </div>
           )
         })}
       </div>
+      {editingItem && (
+        <FoodEditModal
+          key={editingItem._id}
+          item={editingItem}
+          url={url}
+          onClose={() => setEditingItem(null)}
+          onUpdated={(updatedItem) => {
+            setList((current) => current.map((food) =>
+              food._id === updatedItem._id ? updatedItem : food
+            ))
+          }}
+        />
+      )}
     </div>
   )
 }

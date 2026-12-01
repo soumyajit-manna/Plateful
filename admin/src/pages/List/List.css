@@ -22,7 +22,7 @@
 .list-table-format {
     display: grid;
     min-height: 78px;
-    grid-template-columns: 66px minmax(150px, 2fr) minmax(115px, 1fr) minmax(86px, 0.7fr) minmax(112px, 1fr) 48px;
+    grid-template-columns: 66px minmax(150px, 2fr) minmax(115px, 1fr) minmax(86px, 0.7fr) minmax(112px, 1fr) minmax(112px, 0.9fr);
     align-items: center;
     gap: 12px;
     padding: 10px 16px;
@@ -61,6 +61,7 @@
 }
 
 .food-availability-toggle,
+.food-edit-button,
 .food-remove-button {
     justify-self: center;
     min-height: 36px;
@@ -95,6 +96,26 @@
     opacity: 0.65;
 }
 
+.food-item-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+
+.food-edit-button {
+    min-height: 34px;
+    padding: 0 10px;
+    border-color: rgba(83, 96, 71, 0.2);
+    color: #435039;
+    background: #edf2e4;
+}
+
+.food-edit-button:hover {
+    transform: translateY(-1px);
+    background: #e2e9d4;
+}
+
 .food-remove-button {
     display: grid;
     width: 34px;
@@ -118,7 +139,7 @@
 
 @media (max-width: 900px) {
     .list-table-format {
-        grid-template-columns: 58px minmax(120px, 1.6fr) minmax(95px, 1fr) 78px minmax(100px, 1fr) 40px;
+        grid-template-columns: 58px minmax(120px, 1.6fr) minmax(95px, 1fr) 78px minmax(100px, 1fr) minmax(104px, 0.9fr);
         gap: 9px;
         padding: 9px 12px;
     }
@@ -200,6 +221,19 @@
 
     .list-table-format:not(.title) > :nth-child(6) {
         grid-area: action;
+        justify-self: end;
+    }
+
+    .food-item-actions {
+        gap: 5px;
+    }
+
+    .food-edit-button {
+        min-height: 32px;
+        padding: 0 9px;
+    }
+
+    .food-remove-button {
         width: 32px;
         height: 32px;
     }
