@@ -59,8 +59,12 @@ const Home = () => {
                                 const orbitStyle = {
                                     '--orbit-x': `${Math.cos(angle) * 190}px`,
                                     '--orbit-y': `${Math.sin(angle) * 190}px`,
-                                    '--orbit-x-mobile': `${Math.cos(angle) * 136}px`,
-                                    '--orbit-y-mobile': `${Math.sin(angle) * 140}px`,
+                                    '--orbit-x-tablet': `${Math.cos(angle) * 170}px`,
+                                    '--orbit-y-tablet': `${Math.sin(angle) * 170}px`,
+                                    '--orbit-x-mobile': `${Math.cos(angle) * 126}px`,
+                                    '--orbit-y-mobile': `${Math.sin(angle) * 126}px`,
+                                    '--orbit-x-narrow': `${Math.cos(angle) * 110}px`,
+                                    '--orbit-y-narrow': `${Math.sin(angle) * 110}px`,
                                 }
 
                                 return (
@@ -74,15 +78,10 @@ const Home = () => {
                                         onClick={() => setFeaturedCategory(item.category)}
                                     >
                                         <img src={foodImageUrl(item.dish.image, url)} alt="" />
-                                        <span>{item.category}</span>
                                     </button>
                                 )
                             })}
                         </div>
-                        <span className="home-featured-orbit-label" aria-hidden="true">
-                            A PICK<br />WORTH SHARING
-                        </span>
-                        <span className="home-featured-orbit-star" aria-hidden="true">✦</span>
                         <div className="home-featured-food">
                             <FoodItem
                                 key={`${featuredCategory}-${featuredDish._id}`}
