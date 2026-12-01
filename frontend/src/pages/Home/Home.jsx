@@ -7,6 +7,7 @@ import FoodDisplay from '../../components/FoodDisplay/FoodDisplay'
 import AppDownload from '../../components/AppDownload/AppDownload'
 import MobileCartBar from '../../components/MobileCartBar/MobileCartBar'
 import FoodDetailsSheet from '../../components/FoodDetailsSheet/FoodDetailsSheet'
+import PromoOffers from '../../components/PromoOffers/PromoOffers'
 import { StoreContext } from '../../context/StoreContext'
 
 const Home = () => {
@@ -52,6 +53,7 @@ const Home = () => {
                     </div>
                 </section>
             )}
+            <PromoOffers />
             <ExploreMenu category={category} setCategory={setCategory} />
             <FoodDisplay
                 category={category}
