@@ -2,6 +2,7 @@ import { useCallback, useContext, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import axios from 'axios'
 import { StoreContext } from '../../context/StoreContext'
+import { foodImageUrl } from '../../utils/foodImageUrl'
 import './MyOrders.css'
 
 const orderStages = ['Preparing', 'On its way', 'Delivered']
@@ -171,7 +172,7 @@ const MyOrders = () => {
                                                 item.image ? (
                                                     <img
                                                         key={`${item._id || item.name}-${itemIndex}`}
-                                                        src={`${url}/images/${item.image}`}
+                                                        src={foodImageUrl(item.image, url)}
                                                         alt=''
                                                         loading='lazy'
                                                     />

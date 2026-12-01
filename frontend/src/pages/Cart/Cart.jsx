@@ -2,6 +2,7 @@ import './Cart.css'
 import { useContext } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { StoreContext } from '../../context/StoreContext'
+import { foodImageUrl } from '../../utils/foodImageUrl'
 
 const Cart = () => {
     const {
@@ -53,7 +54,7 @@ const Cart = () => {
                                 <article className='cart-item' key={item._id}>
                                     <img
                                         className='cart-item-image'
-                                        src={`${url}/images/${item.image}`}
+                                        src={foodImageUrl(item.image, url)}
                                         alt=''
                                     />
                                     <div className='cart-item-info'>

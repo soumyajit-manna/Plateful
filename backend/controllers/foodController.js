@@ -1,5 +1,8 @@
 import foodModel from "../models/foodModel.js";
-import fs from "fs";
+import fs from "fs/promises";
+import path from "path";
+import { uploadsDirectory } from "../utils/uploadStorage.js";
+import { deleteFoodImage, uploadFoodImage } from "../utils/cloudinary.js";
 
 // all food list
 const listFood = async (req, res) => {
@@ -15,17 +18,32 @@ const listFood = async (req, res) => {
 // add food
 const addFood = async (req, res) => {
   try {
-    let image_filename = `${req.file.filename}`;
+    if (!req.file) {
+      return res.status(400).json({ success: false, message: "Image is required" });
+    }
 
-    const food = new foodModel({
-      name: req.body.name,
-      description: req.body.description,
-      price: req.body.price,
-      category: req.body.category,
-      image: image_filename,
-    });
+    const uploadedImage = await uploadFoodImage(req.file.buffer);
 
-    await food.save();
+    try {
+      const food = new foodModel({
+        name: req.body.name,
+        description: req.body.description,
+        price: req.body.price,
+        category: req.body.category,
+        image: uploadedImage.url,
+        imagePublicId: uploadedImage.publicId,
+      });
+
+      await food.save();
+    } catch (error) {
+      try {
+        await deleteFoodImage(uploadedImage.publicId);
+      } catch (cleanupError) {
+        console.error("Could not clean up uploaded Cloudinary image:", cleanupError);
+      }
+      throw error;
+    }
+
     res.json({ success: true, message: "Food Added" });
   } catch (error) {
     console.log(error);
@@ -37,7 +55,18 @@ const addFood = async (req, res) => {
 const removeFood = async (req, res) => {
   try {
     const food = await foodModel.findById(req.body.id);
-    fs.unlink(`uploads/${food.image}`, () => {});
+    if (food.imagePublicId) {
+      await deleteFoodImage(food.imagePublicId);
+    } else if (!/^https?:\/\//i.test(food.image)) {
+      try {
+        await fs.unlink(path.join(uploadsDirectory, path.basename(food.image)));
+      } catch (error) {
+        if (error.code !== "ENOENT") {
+          throw error;
+        }
+        console.warn(`Image file was already missing: ${food.image}`);
+      }
+    }
 
     await foodModel.findByIdAndDelete(req.body.id);
     res.json({ success: true, message: "Food Removed" });

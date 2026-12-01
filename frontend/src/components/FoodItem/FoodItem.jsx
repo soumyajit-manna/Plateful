@@ -2,6 +2,7 @@ import { useContext } from 'react';
 import './FoodItem.css';
 import { StoreContext } from '../../context/StoreContext';
 import { toast } from 'react-toastify';
+import { foodImageUrl } from '../../utils/foodImageUrl';
 
 const FoodItem = ({
     id,
@@ -33,7 +34,7 @@ const FoodItem = ({
                 >
                     <img
                         className='food-item-image'
-                        src={imageUrl || `${url}/images/${image}`}
+                        src={imageUrl || foodImageUrl(image, url)}
                         alt=''
                         loading={imagePriority ? 'eager' : 'lazy'}
                         decoding='async'

@@ -2,6 +2,7 @@ import { useContext, useEffect, useRef } from 'react';
 import './FoodDetailsSheet.css';
 import { StoreContext } from '../../context/StoreContext';
 import { toast } from 'react-toastify';
+import { foodImageUrl } from '../../utils/foodImageUrl';
 
 const FoodDetailsSheet = ({ dish, onClose }) => {
     const dialogRef = useRef(null);
@@ -64,7 +65,7 @@ const FoodDetailsSheet = ({ dish, onClose }) => {
 
                     <div className='food-details-sheet-image'>
                         <img
-                            src={dish.imageUrl || `${url}/images/${dish.image}`}
+                            src={dish.imageUrl || foodImageUrl(dish.image, url)}
                             alt={dish.name}
                         />
                         {dish.category && (

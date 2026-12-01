@@ -47,7 +47,7 @@ Both web apps use React, Vite, React Router, Axios, and CSS. The backend uses No
 - **Database:** MongoDB.
 - **Authentication:** JWT and bcrypt; `validator` is used during registration.
 - **Payments:** Stripe Checkout.
-- **Uploads:** Multer disk storage; images are served from `/images`.
+- **Uploads:** Multer memory storage for new images, stored in Cloudinary; legacy local images are served from `/images`.
 - **Email:** EmailJS REST API (not Nodemailer).
 - **Hosting configuration:** Vercel rewrite config for the customer SPA and a Render Blueprint for static frontend/admin sites. The API is configured as a separate Render service.
 
@@ -104,6 +104,9 @@ Create `backend/.env` locally (never commit it) or configure the same values in 
 | `EMAILJS_ORDER_TEMPLATE_ID` | Order and status email template |
 | `FRONTEND_URL` | Optional customer-app URL for Stripe success/cancel redirects; defaults to the live Plateful site |
 | `PORT` | Optional API port; defaults to `4000` |
+| `CLOUDINARY_CLOUD_NAME` | Cloudinary cloud name |
+| `CLOUDINARY_API_KEY` | Cloudinary API key |
+| `CLOUDINARY_API_SECRET` | Cloudinary API secret; keep private |
 
 The repository does not include a `.env` file. Keep all real credentials in local environment files or hosting-provider secret settings.
 
@@ -150,6 +153,6 @@ The production build output is written to each app's `dist/` folder. Those gener
 - **Customer app:** Vercel, `frontend/`; `frontend/vercel.json` rewrites SPA paths to `index.html`.
 - **Admin dashboard:** Render static site, `admin/`, as declared in `render.yaml`.
 - **Backend:** separate Render Node web service running `backend/server.js`, with the environment variables above and a persistent MongoDB connection.
-- **Uploaded images:** the backend currently writes images to `backend/uploads/`; confirm the hosting service's disk persistence strategy before relying on local uploads across redeploys.
+- **Uploaded images:** New food images are stored in Cloudinary, so they persist independently of backend restarts and redeploys. Configure the three `CLOUDINARY_*` variables on the backend service (currently hosted at `plateful-ymms.onrender.com`), not on the Vercel customer frontend. Existing food records that still reference local upload files continue to use `/images`; re-upload any legacy images that are already missing.
 
 The Render Blueprint uses legacy Tomato-named service identifiers. Keep those identifiers if they still refer to the live services; changing a service name can affect its URL and deployment configuration.
