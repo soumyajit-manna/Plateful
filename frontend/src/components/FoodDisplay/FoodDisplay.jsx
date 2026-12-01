@@ -2,6 +2,7 @@ import { useContext, useState } from 'react';
 import './FoodDisplay.css';
 import { StoreContext } from '../../context/StoreContext';
 import FoodItem from '../FoodItem/FoodItem';
+import PropTypes from 'prop-types';
 
 const FoodDisplay = ({ category, setCategory, onOpenDetails }) => {
     const { food_list, foodListLoaded } = useContext(StoreContext);
@@ -126,6 +127,7 @@ const FoodDisplay = ({ category, setCategory, onOpenDetails }) => {
                             price={item.price}
                             image={item.image}
                             category={item.category}
+                            isAvailable={item.isAvailable !== false}
                             imagePriority={index < 3}
                             style={{ animationDelay: `${Math.min(index * 35, 280)}ms` }}
                             onOpenDetails={onOpenDetails}
@@ -135,6 +137,12 @@ const FoodDisplay = ({ category, setCategory, onOpenDetails }) => {
             </div>
         </section>
     );
+};
+
+FoodDisplay.propTypes = {
+    category: PropTypes.string.isRequired,
+    setCategory: PropTypes.func.isRequired,
+    onOpenDetails: PropTypes.func.isRequired,
 };
 
 export default FoodDisplay;

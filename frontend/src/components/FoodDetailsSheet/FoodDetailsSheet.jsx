@@ -3,11 +3,20 @@ import './FoodDetailsSheet.css';
 import { StoreContext } from '../../context/StoreContext';
 import { toast } from 'react-toastify';
 import { foodImageUrl } from '../../utils/foodImageUrl';
+import PropTypes from 'prop-types';
 
 const FoodDetailsSheet = ({ dish, onClose }) => {
     const dialogRef = useRef(null);
     const { cartItems, addToCart, removeFromCart, url } = useContext(StoreContext);
     const quantity = dish ? cartItems[dish.id] || 0 : 0;
+    const isAvailable = dish?.isAvailable !== false;
+
+    const handleAddToCart = async () => {
+        const added = await addToCart(dish.id);
+        if (added) {
+            toast.success(`${dish.name} added to your cart`);
+        }
+    };
 
     useEffect(() => {
         const dialog = dialogRef.current;
@@ -71,6 +80,9 @@ const FoodDetailsSheet = ({ dish, onClose }) => {
                         {dish.category && (
                             <span className='food-details-sheet-category'>{dish.category}</span>
                         )}
+                        {!isAvailable && (
+                            <span className='food-details-sheet-availability'>Sold out</span>
+                        )}
                     </div>
 
                     <div className='food-details-sheet-info'>
@@ -91,13 +103,11 @@ const FoodDetailsSheet = ({ dish, onClose }) => {
                                 <button
                                     className='food-details-sheet-add'
                                     type='button'
-                                    onClick={() => {
-                                        addToCart(dish.id);
-                                        toast.success(`${dish.name} added to your cart`);
-                                    }}
+                                    disabled={!isAvailable}
+                                    onClick={handleAddToCart}
                                 >
-                                    Add to cart
-                                    <span>₹{dish.price}</span>
+                                    {isAvailable ? 'Add to cart' : 'Sold out'}
+                                    {isAvailable && <span>₹{dish.price}</span>}
                                 </button>
                             ) : (
                                 <div className='food-details-sheet-quantity'>
@@ -116,7 +126,8 @@ const FoodDetailsSheet = ({ dish, onClose }) => {
                                         <button
                                             type='button'
                                             aria-label={`Add one ${dish.name}`}
-                                            onClick={() => addToCart(dish.id)}
+                                            disabled={!isAvailable}
+                                            onClick={handleAddToCart}
                                         >
                                             <svg viewBox='0 0 20 20' aria-hidden='true'>
                                                 <path d='M10 4v12M4 10h12' />
@@ -131,6 +142,20 @@ const FoodDetailsSheet = ({ dish, onClose }) => {
             )}
         </dialog>
     );
+};
+
+FoodDetailsSheet.propTypes = {
+    dish: PropTypes.shape({
+        id: PropTypes.string.isRequired,
+        name: PropTypes.string.isRequired,
+        price: PropTypes.oneOfType([PropTypes.number, PropTypes.string]).isRequired,
+        description: PropTypes.string,
+        image: PropTypes.string,
+        imageUrl: PropTypes.string,
+        category: PropTypes.string,
+        isAvailable: PropTypes.bool,
+    }),
+    onClose: PropTypes.func.isRequired,
 };
 
 export default FoodDetailsSheet;

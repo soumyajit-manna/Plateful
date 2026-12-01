@@ -154,6 +154,13 @@
     font-weight: 600;
 }
 
+.cart-item-sold-out {
+    margin-top: 6px;
+    color: #9c4a3e;
+    font-size: 11px;
+    font-weight: 650;
+}
+
 .cart-item-unit-price span {
     color: #918f81;
     font-size: 11px;
@@ -193,6 +200,14 @@
 .cart-quantity button:hover {
     transform: scale(1.07);
     background: #3e4a36;
+}
+
+.cart-quantity button:disabled,
+.cart-checkout-button:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+    transform: none;
+    box-shadow: none;
 }
 
 .cart-quantity button svg {
@@ -425,6 +440,13 @@
     background: #46533b;
     font-size: 18px;
     transition: transform 200ms ease;
+}
+
+.cart-unavailable-warning {
+    margin: 0 0 14px;
+    color: #f0c1b6;
+    font-size: 11px;
+    line-height: 1.5;
 }
 
 .cart-checkout-button:hover span {

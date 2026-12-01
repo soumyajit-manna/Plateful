@@ -7,6 +7,7 @@ import adminApi from '../../utils/adminApi'
 const List = ({ url }) => {
 
   const [list, setList] = useState([]);
+  const [updatingIds, setUpdatingIds] = useState(() => new Set());
 
   const fetchList = useCallback(async () => {
     try {
@@ -39,6 +40,35 @@ const List = ({ url }) => {
     }
   }
 
+  const toggleAvailability = async (item) => {
+    const isAvailable = item.isAvailable === false;
+    setUpdatingIds((current) => new Set(current).add(item._id));
+
+    try {
+      const response = await adminApi.patch(`${url}/api/food/availability`, {
+        id: item._id,
+        isAvailable,
+      });
+      if (!response.data.success) {
+        toast.error(response.data.message || "Could not update availability.");
+        return;
+      }
+
+      setList((current) => current.map((food) =>
+        food._id === item._id ? response.data.data : food
+      ));
+      toast.success(response.data.message);
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Could not update availability.")
+    } finally {
+      setUpdatingIds((current) => {
+        const next = new Set(current);
+        next.delete(item._id);
+        return next;
+      });
+    }
+  }
+
   useEffect(() => {
     fetchList();
   }, [fetchList])
@@ -52,6 +82,7 @@ const List = ({ url }) => {
           <b>Name</b>
           <b>Category</b>
           <b>Price</b>
+          <b>Availability</b>
           <b>Action</b>
         </div>
         {list.map((item, index) => {
@@ -64,7 +95,26 @@ const List = ({ url }) => {
               <p>{item.name}</p>
               <p>{item.category}</p>
               <p>₹{item.price}</p>
-              <p className='cursor' onClick={() => removeFood(item._id)}>x</p>
+              <button
+                className={`food-availability-toggle ${item.isAvailable === false ? 'is-sold-out' : 'is-available'}`}
+                type="button"
+                aria-label={`${item.name}: ${item.isAvailable === false ? 'sold out, mark available' : 'available, mark sold out'}`}
+                aria-pressed={item.isAvailable !== false}
+                disabled={updatingIds.has(item._id)}
+                onClick={() => toggleAvailability(item)}
+              >
+                {updatingIds.has(item._id)
+                  ? 'Saving…'
+                  : item.isAvailable === false ? 'Sold out' : 'Available'}
+              </button>
+              <button
+                className="food-remove-button"
+                type="button"
+                aria-label={`Remove ${item.name}`}
+                onClick={() => removeFood(item._id)}
+              >
+                ×
+              </button>
             </div>
           )
         })}

@@ -26,6 +26,10 @@ export const buildOrderItems = (requestedItems, foods) => {
     throw new Error("Your cart contains a missing or unavailable item.");
   }
 
+  if ([...requestedById.keys()].some((id) => foodById.get(id).isAvailable === false)) {
+    throw new Error("A menu item is sold out. Remove it from your cart to continue.");
+  }
+
   return [...requestedById.entries()].map(([id, quantity]) => {
     const food = foodById.get(id);
     const pricePaise = Math.round(Number(food.price) * 100);

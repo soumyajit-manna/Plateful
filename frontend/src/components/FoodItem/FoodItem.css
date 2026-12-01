@@ -93,6 +93,27 @@
     backdrop-filter: blur(8px);
 }
 
+.food-item-availability-badge {
+    padding: 8px 11px;
+    border: 1px solid rgba(255, 255, 255, 0.78);
+    border-radius: 999px;
+    color: #7d3e37;
+    background: rgba(255, 247, 241, 0.96);
+    box-shadow: 0 5px 14px rgba(31, 40, 27, 0.12);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+.food-item-add:disabled,
+.food-item-counter button:disabled {
+    cursor: not-allowed;
+    opacity: 0.58;
+    transform: none;
+    box-shadow: none;
+}
+
 .food-item-info {
     position: relative;
     z-index: 1;
@@ -316,6 +337,11 @@
     .food-item-category {
         padding: 7px 8px;
         font-size: 9px;
+    }
+
+    .food-item-availability-badge {
+        padding: 7px 8px;
+        font-size: 8px;
     }
 
     .food-item-info {

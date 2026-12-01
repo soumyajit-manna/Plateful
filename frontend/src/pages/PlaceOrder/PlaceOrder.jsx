@@ -26,6 +26,10 @@ const PlaceOrder = () => {
     const deliveryFee = subtotal === 0 ? 0 : deliveryCharge
     const total = subtotal + deliveryFee
     const itemCount = food_list.reduce((count, item) => count + (cartItems[item._id] || 0), 0)
+    const unavailableItems = food_list.filter(
+        (item) => cartItems[item._id] > 0 && item.isAvailable === false
+    )
+    const hasUnavailableItems = unavailableItems.length > 0
     const expectedAmountPaise = food_list.reduce(
         (amount, item) => amount + Math.round(item.price * 100) * (cartItems[item._id] || 0),
         0
@@ -53,6 +57,10 @@ const PlaceOrder = () => {
     const placeOrder = async (e) => {
         e.preventDefault()
         if (isSubmitting) return
+        if (hasUnavailableItems) {
+            toast.error('Remove sold-out items from your cart before ordering.')
+            return
+        }
 
         const items = Object.entries(cartItems)
             .filter(([, quantity]) => quantity > 0)
@@ -322,7 +330,16 @@ const PlaceOrder = () => {
                         <strong>{currency}{total}</strong>
                     </div>
 
-                    <button className='place-order-submit' type='submit' disabled={isSubmitting}>
+                    {hasUnavailableItems && (
+                        <div className='place-order-unavailable-warning' role='alert'>
+                            <p>Some items in your cart are sold out.</p>
+                            <button type='button' onClick={() => navigate('/cart')}>
+                                Review your cart
+                            </button>
+                        </div>
+                    )}
+
+                    <button className='place-order-submit' type='submit' disabled={isSubmitting || hasUnavailableItems}>
                         {isSubmitting
                             ? 'Placing your order…'
                             : paymentMethod === 'cod'

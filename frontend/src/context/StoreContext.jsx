@@ -1,6 +1,8 @@
 import { createContext, useEffect, useState } from "react";
-import { food_list, menu_list } from "../assets/assets";
+import { menu_list } from "../assets/assets";
 import axios from "axios";
+import { toast } from "react-toastify";
+import PropTypes from "prop-types";
 export const StoreContext = createContext(null);
 
 const StoreContextProvider = (props) => {
@@ -15,15 +17,38 @@ const StoreContextProvider = (props) => {
     const deliveryCharge = 20;
 
     const addToCart = async (itemId) => {
-        if (!cartItems[itemId]) {
-            setCartItems((prev) => ({ ...prev, [itemId]: 1 }));
+        const food = food_list.find((item) => item._id === itemId);
+        if (!food) {
+            toast.error("This menu item is no longer available.");
+            return false;
         }
-        else {
-            setCartItems((prev) => ({ ...prev, [itemId]: prev[itemId] + 1 }));
+        if (food.isAvailable === false) {
+            toast.error("This item is sold out.");
+            return false;
         }
+
         if (token) {
-            await axios.post(url + "/api/cart/add", { itemId }, { headers: { token } });
+            try {
+                const response = await axios.post(
+                    url + "/api/cart/add",
+                    { itemId },
+                    { headers: { token } }
+                );
+                if (!response.data.success) {
+                    toast.error(response.data.message || "Could not add this item.");
+                    return false;
+                }
+            } catch (error) {
+                toast.error(error.response?.data?.message || "Could not add this item.");
+                return false;
+            }
         }
+
+        setCartItems((prev) => ({
+            ...prev,
+            [itemId]: (prev[itemId] || 0) + 1,
+        }));
+        return true;
     }
 
     const removeFromCart = async (itemId) => {
@@ -36,15 +61,12 @@ const StoreContextProvider = (props) => {
     const getTotalCartAmount = () => {
         let totalAmount = 0;
         for (const item in cartItems) {
-            try {
-                if (cartItems[item] > 0) {
-                    let itemInfo = food_list.find((product) => product._id === item);
+            if (cartItems[item] > 0) {
+                const itemInfo = food_list.find((product) => product._id === item);
+                if (itemInfo) {
                     totalAmount += itemInfo.price * cartItems[item];
                 }
-            } catch (error) {
-
             }
-
         }
         return totalAmount;
     }
@@ -123,5 +145,9 @@ const StoreContextProvider = (props) => {
     )
 
 }
+
+StoreContextProvider.propTypes = {
+    children: PropTypes.node.isRequired,
+};
 
 export default StoreContextProvider;

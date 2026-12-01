@@ -7,6 +7,7 @@ const foodSchema = new mongoose.Schema({
   image: { type: String, required: true },
   imagePublicId: { type: String },
   category: { type: String, required: true },
+  isAvailable: { type: Boolean, default: true },
 });
 
 const foodModel = mongoose.models.food || mongoose.model("food", foodSchema);

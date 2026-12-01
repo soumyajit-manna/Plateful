@@ -17,6 +17,8 @@ const Cart = () => {
     } = useContext(StoreContext)
     const navigate = useNavigate()
     const cartProducts = food_list.filter((item) => cartItems[item._id] > 0)
+    const unavailableProducts = cartProducts.filter((item) => item.isAvailable === false)
+    const hasUnavailableItems = unavailableProducts.length > 0
     const itemCount = cartProducts.reduce((count, item) => count + cartItems[item._id], 0)
     const subtotal = getTotalCartAmount()
     const deliveryFee = subtotal === 0 ? 0 : deliveryCharge
@@ -61,6 +63,11 @@ const Cart = () => {
                                     <div className='cart-item-info'>
                                         <span className='cart-item-category'>{item.category}</span>
                                         <h3>{item.name}</h3>
+                                        {item.isAvailable === false && (
+                                            <p className='cart-item-sold-out' role='status'>
+                                                Sold out — remove to continue
+                                            </p>
+                                        )}
                                         <p className='cart-item-unit-price'>
                                             {currency}{item.price} <span>each</span>
                                         </p>
@@ -80,6 +87,7 @@ const Cart = () => {
                                             <button
                                                 type='button'
                                                 aria-label={`Add one ${item.name}`}
+                                                disabled={item.isAvailable === false}
                                                 onClick={() => addToCart(item._id)}
                                             >
                                                 <svg viewBox='0 0 20 20' aria-hidden='true'>
@@ -125,6 +133,12 @@ const Cart = () => {
                             <strong>{currency}{total}</strong>
                         </div>
 
+                        {hasUnavailableItems && (
+                            <p className='cart-unavailable-warning' role='alert'>
+                                Remove sold-out items before checkout.
+                            </p>
+                        )}
+
                         <div className='cart-promocode'>
                             <label htmlFor='cart-promo-code'>Have a promo code?</label>
                             <div className='cart-promocode-input'>
@@ -133,7 +147,12 @@ const Cart = () => {
                             </div>
                         </div>
 
-                        <button className='cart-checkout-button' type='button' onClick={() => navigate('/order')}>
+                        <button
+                            className='cart-checkout-button'
+                            type='button'
+                            disabled={hasUnavailableItems}
+                            onClick={() => navigate('/order')}
+                        >
                             Continue to checkout
                             <span aria-hidden='true'>↗</span>
                         </button>

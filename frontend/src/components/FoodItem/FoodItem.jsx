@@ -3,6 +3,7 @@ import './FoodItem.css';
 import { StoreContext } from '../../context/StoreContext';
 import { toast } from 'react-toastify';
 import { foodImageUrl } from '../../utils/foodImageUrl';
+import PropTypes from 'prop-types';
 
 const FoodItem = ({
     id,
@@ -12,6 +13,7 @@ const FoodItem = ({
     image,
     imageUrl,
     category,
+    isAvailable = true,
     imagePriority = false,
     style,
     onOpenDetails,
@@ -19,7 +21,13 @@ const FoodItem = ({
     const { cartItems, addToCart, removeFromCart, url } = useContext(StoreContext);
     const quantity = cartItems[id] || 0;
     const openDetails = () => {
-        onOpenDetails?.({ id, name, price, description, image, imageUrl, category });
+        onOpenDetails?.({ id, name, price, description, image, imageUrl, category, isAvailable });
+    };
+    const handleAddToCart = async () => {
+        const added = await addToCart(id);
+        if (added) {
+            toast.success(`${name} added to your cart`);
+        }
     };
 
     return (
@@ -43,6 +51,7 @@ const FoodItem = ({
                 </button>
                 <div className='food-item-image-meta'>
                     {category && <span className='food-item-category'>{category}</span>}
+                    {!isAvailable && <span className='food-item-availability-badge'>Sold out</span>}
                 </div>
             </div>
 
@@ -65,17 +74,15 @@ const FoodItem = ({
                             className='food-item-add'
                             type='button'
                             aria-label={`Add ${name} to cart`}
-                            onClick={() => {
-                                addToCart(id)
-                                toast.success(`${name} added to your cart`)
-                            }}
+                            disabled={!isAvailable}
+                            onClick={handleAddToCart}
                         >
                             <span className='food-item-add-icon' aria-hidden='true'>
                                 <svg viewBox='0 0 24 24'>
                                     <path d='M12 5v14M5 12h14' />
                                 </svg>
                             </span>
-                            <span>Add</span>
+                            <span>{isAvailable ? 'Add' : 'Sold out'}</span>
                         </button>
                     ) : (
                         <div className='food-item-counter' role='group' aria-label={`Quantity controls for ${name}`}>
@@ -92,7 +99,8 @@ const FoodItem = ({
                             <button
                                 type='button'
                                 aria-label={`Add one ${name}`}
-                                onClick={() => addToCart(id)}
+                                disabled={!isAvailable}
+                                onClick={handleAddToCart}
                             >
                                 <svg viewBox='0 0 20 20' aria-hidden='true'>
                                     <path d='M10 4v12M4 10h12' />
@@ -104,6 +112,20 @@ const FoodItem = ({
             </div>
         </article>
     );
+};
+
+FoodItem.propTypes = {
+    id: PropTypes.string.isRequired,
+    name: PropTypes.string.isRequired,
+    price: PropTypes.oneOfType([PropTypes.number, PropTypes.string]).isRequired,
+    description: PropTypes.string.isRequired,
+    image: PropTypes.string.isRequired,
+    imageUrl: PropTypes.string,
+    category: PropTypes.string,
+    isAvailable: PropTypes.bool,
+    imagePriority: PropTypes.bool,
+    style: PropTypes.object,
+    onOpenDetails: PropTypes.func,
 };
 
 export default FoodItem;

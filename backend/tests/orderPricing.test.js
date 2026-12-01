@@ -45,6 +45,13 @@ test("rejects invalid quantities and unavailable menu items", () => {
     () => buildOrderItems([{ id: "deleted-food", quantity: 1 }], foods),
     /missing or unavailable/
   );
+  assert.throws(
+    () =>
+      buildOrderItems([{ id: "food-1", quantity: 1 }], [
+        { ...foods[0], isAvailable: false },
+      ]),
+    /sold out/
+  );
 });
 
 test("accepts only Stripe sessions matching the order's owner and exact total", () => {

@@ -364,6 +364,29 @@
     letter-spacing: -0.02em;
 }
 
+.place-order-unavailable-warning {
+    margin-bottom: 14px;
+    padding: 12px;
+    border: 1px solid rgba(240, 193, 182, 0.35);
+    border-radius: 12px;
+    color: #f0c1b6;
+    background: rgba(166, 78, 67, 0.12);
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.place-order-unavailable-warning button {
+    margin-top: 8px;
+    padding: 0;
+    border: 0;
+    color: #f8e7dd;
+    background: transparent;
+    cursor: pointer;
+    font: inherit;
+    font-weight: 700;
+    text-decoration: underline;
+}
+
 .place-order-submit {
     display: flex;
     width: 100%;

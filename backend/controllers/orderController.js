@@ -297,7 +297,13 @@ const placeOrder = async (req, res) => {
     if (error instanceof Error && error.message.startsWith("Please ")) {
       return res.status(400).json({ success: false, message: error.message });
     }
-    if (error instanceof Error && error.message === "Your cart contains a missing or unavailable item.") {
+    if (
+      error instanceof Error &&
+      [
+        "Your cart contains a missing or unavailable item.",
+        "A menu item is sold out. Remove it from your cart to continue.",
+      ].includes(error.message)
+    ) {
       return res.status(409).json({ success: false, message: error.message });
     }
     if (

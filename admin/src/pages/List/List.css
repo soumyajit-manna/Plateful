@@ -22,7 +22,7 @@
 .list-table-format {
     display: grid;
     min-height: 78px;
-    grid-template-columns: 66px minmax(150px, 2fr) minmax(115px, 1fr) minmax(86px, 0.7fr) 48px;
+    grid-template-columns: 66px minmax(150px, 2fr) minmax(115px, 1fr) minmax(86px, 0.7fr) minmax(112px, 1fr) 48px;
     align-items: center;
     gap: 12px;
     padding: 10px 16px;
@@ -60,7 +60,42 @@
     overflow-wrap: anywhere;
 }
 
-.list-table-format p:last-child {
+.food-availability-toggle,
+.food-remove-button {
+    justify-self: center;
+    min-height: 36px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    cursor: pointer;
+    font: inherit;
+    font-size: 11px;
+    font-weight: 650;
+    transition: background-color 160ms ease, color 160ms ease, transform 160ms ease;
+}
+
+.food-availability-toggle {
+    width: 100%;
+    padding: 0 11px;
+}
+
+.food-availability-toggle.is-available {
+    border-color: rgba(83, 96, 71, 0.2);
+    color: #435039;
+    background: #edf2e4;
+}
+
+.food-availability-toggle.is-sold-out {
+    border-color: rgba(166, 78, 67, 0.18);
+    color: #94483f;
+    background: #f8ece8;
+}
+
+.food-availability-toggle:disabled {
+    cursor: wait;
+    opacity: 0.65;
+}
+
+.food-remove-button {
     display: grid;
     width: 34px;
     height: 34px;
@@ -75,7 +110,7 @@
     transition: color 160ms ease, background-color 160ms ease, transform 160ms ease;
 }
 
-.list-table-format p:last-child:hover {
+.food-remove-button:hover {
     transform: scale(1.06);
     color: #fff;
     background: #a64e43;
@@ -83,7 +118,7 @@
 
 @media (max-width: 900px) {
     .list-table-format {
-        grid-template-columns: 58px minmax(120px, 1.6fr) minmax(95px, 1fr) 78px 40px;
+        grid-template-columns: 58px minmax(120px, 1.6fr) minmax(95px, 1fr) 78px minmax(100px, 1fr) 40px;
         gap: 9px;
         padding: 9px 12px;
     }
@@ -113,7 +148,8 @@
         grid-template-columns: 58px minmax(0, 1fr) 38px;
         grid-template-areas:
             "image name action"
-            "image category price";
+            "image category price"
+            "availability availability availability";
         gap: 3px 11px;
         padding: 12px;
         border: 1px solid var(--plateful-line);
@@ -158,6 +194,11 @@
     }
 
     .list-table-format:not(.title) > :nth-child(5) {
+        grid-area: availability;
+        justify-self: start;
+    }
+
+    .list-table-format:not(.title) > :nth-child(6) {
         grid-area: action;
         width: 32px;
         height: 32px;

@@ -1,17 +1,41 @@
+import mongoose from "mongoose";
+import foodModel from "../models/foodModel.js";
 import userModel from "../models/userModel.js";
 
 //add item to user cart
 const addToCart = async (req, res) => {
   try {
+    const { itemId } = req.body ?? {};
+    if (typeof itemId !== "string" || !mongoose.isValidObjectId(itemId)) {
+      return res.status(400).json({
+        success: false,
+        message: "Choose a valid menu item.",
+      });
+    }
+
+    const food = await foodModel.findById(itemId).select("isAvailable");
+    if (!food) {
+      return res.status(404).json({
+        success: false,
+        message: "This menu item is no longer available.",
+      });
+    }
+    if (food.isAvailable === false) {
+      return res.status(409).json({
+        success: false,
+        message: "This item is sold out. Remove it from your cart to continue.",
+      });
+    }
+
     let userData = await userModel.findById(req.body.userId);
     if (!userData) {
       return res.status(401).json({ success: false, message: "User not found" });
     }
     let cartData = await userData.cartData;
-    if (!cartData[req.body.itemId]) {
-      cartData[req.body.itemId] = 1;
+    if (!cartData[itemId]) {
+      cartData[itemId] = 1;
     } else {
-      cartData[req.body.itemId] += 1;
+      cartData[itemId] += 1;
     }
     await userModel.findByIdAndUpdate(req.body.userId, { cartData });
     res.json({ success: true, message: "Added to cart" });

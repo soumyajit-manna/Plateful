@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import foodModel from "../models/foodModel.js";
 import fs from "fs/promises";
 import path from "path";
@@ -76,4 +77,44 @@ const removeFood = async (req, res) => {
   }
 };
 
-export { listFood, addFood, removeFood };
+const setFoodAvailability = async (req, res) => {
+  const { id, isAvailable } = req.body ?? {};
+  if (
+    typeof id !== "string" ||
+    !mongoose.isValidObjectId(id) ||
+    typeof isAvailable !== "boolean"
+  ) {
+    return res.status(400).json({
+      success: false,
+      message: "A valid menu item and availability value are required.",
+    });
+  }
+
+  try {
+    const food = await foodModel.findByIdAndUpdate(
+      id,
+      { isAvailable },
+      { new: true, runValidators: true }
+    );
+    if (!food) {
+      return res.status(404).json({
+        success: false,
+        message: "Menu item not found.",
+      });
+    }
+
+    return res.json({
+      success: true,
+      data: food,
+      message: isAvailable ? "Item marked available." : "Item marked sold out.",
+    });
+  } catch (error) {
+    console.error("Could not update menu item availability:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Could not update menu item availability.",
+    });
+  }
+};
+
+export { listFood, addFood, removeFood, setFoodAvailability };
