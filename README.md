@@ -96,6 +96,8 @@ Create `backend/.env` locally (never commit it) or configure the same values in 
 | --- | --- |
 | `MONGO_URI` | MongoDB connection string |
 | `JWT_SECRET` | Secret used to sign and verify login tokens |
+| `ADMIN_USERNAME` | Admin dashboard username; backend service only |
+| `ADMIN_PASSWORD` | Admin dashboard password (at least 16 characters); backend service only |
 | `STRIPE_SECRET_KEY` | Stripe server-side API key |
 | `STRIPE_WEBHOOK_SECRET` | Signing secret for the Stripe webhook at `/api/order/webhook` |
 | `EMAILJS_SERVICE_ID` | EmailJS service identifier |
@@ -116,17 +118,18 @@ The repository does not include a `.env` file. Keep all real credentials in loca
 | Method and path | Role |
 | --- | --- |
 | `POST /api/user/register`, `/api/user/login` | Create an account or issue a login token |
+| `POST /api/admin/login` | Issue an 8-hour admin token using backend environment credentials |
 | `GET /api/food/list` | Read menu items |
-| `POST /api/food/add`, `/api/food/remove` | Create/remove menu items |
+| `POST /api/food/add`, `/api/food/remove` | Admin token required |
 | `POST /api/cart/add`, `/remove`, `/get` | Read or change the signed-in user's cart |
 | `POST /api/order/place` | Reprice submitted item IDs from MongoDB and create a Stripe or COD order |
 | `POST /api/order/verify` | Authenticated Stripe Checkout Session verification |
 | `POST /api/order/cancel-checkout` | Authenticated cancellation/expiry of an unpaid Checkout Session |
 | `POST /api/order/webhook` | Verify signed Stripe payment and checkout-expiry events |
 | `POST /api/order/userorders` | List the signed-in user's orders |
-| `GET /api/order/list`, `POST /api/order/status` | Admin order listing/status update |
+| `GET /api/order/list`, `POST /api/order/status` | Admin token required |
 
-Cart and user-order routes use JWT middleware. The current food-management and admin-order routes do not.
+Cart and user-order routes use customer JWT middleware. Food management and admin-order routes require a separate admin-role JWT sent as `Authorization: Bearer <token>`. Public customer registration cannot create an admin account.
 
 ## Current implementation notes
 
@@ -136,7 +139,7 @@ Cart and user-order routes use JWT middleware. The current food-management and a
 - Stripe Checkout redirects to Stripe-hosted checkout. The return page retrieves and validates the stored Checkout Session; signed webhooks at `/api/order/webhook` are the authoritative payment/expiry updates. Configure `STRIPE_WEBHOOK_SECRET` in the backend host and subscribe to `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, and `checkout.session.expired`.
 - Stripe account-level webhook destinations can receive matching events from other projects in the same account. Plateful Checkout Sessions include `metadata.application=plateful-web`; the Plateful webhook acknowledges events without that marker so other projects' payments are not treated as Plateful orders.
 - Cash on delivery is available as a separate payment method. COD orders are created as unpaid and display as cash due on delivery; online orders are not sent to fulfillment until Stripe confirms payment.
-- The admin screens have no login/role protection in this codebase. Add server-side authorization before public use.
+- Configure `ADMIN_USERNAME` and a strong `ADMIN_PASSWORD` (at least 16 characters) on the backend Render service only. The admin dashboard stores its short-lived token in tab-scoped session storage; never put admin credentials in the static admin site's environment or frontend code.
 - The API hostname and Render Blueprint service identifiers preserve the old Tomato-era slug. The visible product name is **Plateful**; service hostnames and existing data/file names should only be renamed as a coordinated deployment/data migration.
 
 ## Build and lint

@@ -1,41 +1,66 @@
-import React, { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import './Orders.css'
 import { toast } from 'react-toastify';
-import axios from 'axios';
 import { assets } from '../../assets/assets';
+import PropTypes from 'prop-types'
+import adminApi from '../../utils/adminApi'
+
+const formatOrderDate = (date) => {
+    const parsedDate = new Date(date)
+    if (Number.isNaN(parsedDate.getTime())) {
+        return "Date unavailable"
+    }
+
+    const formattedDate = new Intl.DateTimeFormat('en-IN', {
+        dateStyle: 'medium',
+        timeStyle: 'short',
+        timeZone: 'Asia/Kolkata',
+    }).format(parsedDate)
+
+    return `${formattedDate} IST`
+}
 
 const Order = ({ url }) => {
 
 
     const [orders, setOrders] = useState([]);
 
-    const fetchAllOrders = async () => {
-        const response = await axios.get(`${url}/api/order/list`)
-        if (response.data.success) {
-            setOrders(response.data.data.reverse());
-
+    const fetchAllOrders = useCallback(async () => {
+        try {
+            const response = await adminApi.get(`${url}/api/order/list`)
+            if (response.data.success) {
+                setOrders(response.data.data);
+            }
+            else {
+                toast.error(response.data.message || "Could not load orders.")
+            }
+        } catch (error) {
+            toast.error(error.response?.data?.message || "Could not load orders.")
         }
-        else {
-            toast.error("Error")
-        }
-    }
+    }, [url])
 
     const statusHandler = async (event, orderId) => {
-        console.log(event, orderId);
-        const response = await axios.post(`${url}/api/order/status`, {
-            orderId,
-            status: event.target.value
-        })
-        if (response.data.success) {
-            await fetchAllOrders();
-            toast.success(response.data.message)
+        try {
+            const response = await adminApi.post(`${url}/api/order/status`, {
+                orderId,
+                status: event.target.value
+            })
+            if (response.data.success) {
+                await fetchAllOrders();
+                toast.success(response.data.message)
+            }
+            else {
+                toast.error(response.data.message || "Could not update order status.")
+            }
+        } catch (error) {
+            toast.error(error.response?.data?.message || "Could not update order status.")
         }
     }
 
 
     useEffect(() => {
         fetchAllOrders();
-    }, [])
+    }, [fetchAllOrders])
 
     return (
         <div className='order add'>
@@ -55,6 +80,7 @@ const Order = ({ url }) => {
                                     }
                                 })}
                             </p>
+                            <p className='order-item-date'>Ordered: {formatOrderDate(order.date)}</p>
                             <p className='order-item-name'>{order.address.firstName + " " + order.address.lastName}</p>
                             <div className='order-item-address'>
                                 <p>{order.address.street + ","}</p>
@@ -81,6 +107,10 @@ const Order = ({ url }) => {
             </div>
         </div>
     )
+}
+
+Order.propTypes = {
+    url: PropTypes.string.isRequired,
 }
 
 export default Order

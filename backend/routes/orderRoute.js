@@ -1,6 +1,6 @@
 import expreess from "express";
-
 import authMiddleware from "../middleware/auth.js";
+import adminAuthMiddleware from "../middleware/adminAuth.js";
 
 import {
   listOrders,
@@ -17,7 +17,7 @@ orderRouter.post("/place", authMiddleware, placeOrder);
 orderRouter.post("/verify", authMiddleware, verifyOrder);
 orderRouter.post("/cancel-checkout", authMiddleware, cancelCheckout);
 orderRouter.post("/userorders", authMiddleware, userOrders);
-orderRouter.get("/list", listOrders);
-orderRouter.post("/status", updateStatus);
+orderRouter.get("/list", adminAuthMiddleware, listOrders);
+orderRouter.post("/status", adminAuthMiddleware, updateStatus);
 
 export default orderRouter;

@@ -1,9 +1,9 @@
-import React from 'react'
 import "./Add.css"
-import { assets, url } from '../../assets/assets'
+import { assets } from '../../assets/assets'
 import { useState } from 'react'
-import axios from 'axios'
 import { toast } from 'react-toastify'
+import PropTypes from 'prop-types'
+import adminApi from '../../utils/adminApi'
 
 
 const Add = ({ url }) => {
@@ -38,19 +38,24 @@ const Add = ({ url }) => {
         formData.append("description", data.description)
         formData.append("category", data.category)
         formData.append("price", Number(data.price))
-        const response = await axios.post(`${url}/api/food/add`, formData)
-        if (response.data.success) {
-            setData({
-                name: '',
-                description: '',
-                price: '',
-                category: ''
-            })
-            setImage(false)
-            toast.success(response.data.message)
+        try {
+            const response = await adminApi.post(`${url}/api/food/add`, formData)
+            if (response.data.success) {
+                setData({
+                    name: '',
+                    description: '',
+                    price: '',
+                    category: ''
+                })
+                setImage(false)
+                toast.success(response.data.message)
+            }
+            else {
+                toast.error(response.data.message)
+            }
         }
-        else {
-            toast.error(response.data.message)
+        catch (error) {
+            toast.error(error.response?.data?.message || "Could not add menu item.")
         }
 
 
@@ -103,6 +108,10 @@ const Add = ({ url }) => {
             </form>
         </div>
     )
+}
+
+Add.propTypes = {
+    url: PropTypes.string.isRequired,
 }
 
 export default Add

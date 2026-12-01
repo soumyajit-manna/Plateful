@@ -1,39 +1,47 @@
-import React, { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import './List.css'
-import { url } from '../../assets/assets'
-import axios from 'axios';
 import { toast } from 'react-toastify';
+import PropTypes from 'prop-types'
+import adminApi from '../../utils/adminApi'
 
-const List = () => {
+const List = ({ url }) => {
 
   const [list, setList] = useState([]);
 
-  const fetchList = async () => {
-    const response = await axios.get(`${url}/api/food/list`)
-    if (response.data.success) {
-      setList(response.data.data);
+  const fetchList = useCallback(async () => {
+    try {
+      const response = await adminApi.get(`${url}/api/food/list`)
+      if (response.data.success) {
+        setList(response.data.data);
+      }
+      else {
+        toast.error(response.data.message || "Could not load menu.")
+      }
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Could not load menu.")
     }
-    else {
-      toast.error("Error")
-    }
-  }
+  }, [url])
 
   const removeFood = async (foodId) => {
-    const response = await axios.post(`${url}/api/food/remove`, {
-      id: foodId
-    })
-    await fetchList();
-    if (response.data.success) {
-      toast.success(response.data.message);
-    }
-    else {
-      toast.error("Error")
+    try {
+      const response = await adminApi.post(`${url}/api/food/remove`, {
+        id: foodId
+      })
+      if (response.data.success) {
+        toast.success(response.data.message);
+        await fetchList();
+      }
+      else {
+        toast.error(response.data.message || "Could not remove menu item.")
+      }
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Could not remove menu item.")
     }
   }
 
   useEffect(() => {
     fetchList();
-  }, [])
+  }, [fetchList])
 
   return (
     <div className='list add flex-col'>
@@ -63,6 +71,10 @@ const List = () => {
       </div>
     </div>
   )
+}
+
+List.propTypes = {
+  url: PropTypes.string.isRequired,
 }
 
 export default List

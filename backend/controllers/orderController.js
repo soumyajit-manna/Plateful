@@ -480,13 +480,15 @@ const userOrders = async (req, res) => {
 // Listing paid Stripe orders and COD orders for Admin panel
 const listOrders = async (req, res) => {
   try {
-    const orders = await orderModel.find({
-      $or: [
-        { paymentMethod: { $ne: "stripe" } },
-        { payment: true },
-        { paymentStatus: "paid" },
-      ],
-    });
+    const orders = await orderModel
+      .find({
+        $or: [
+          { paymentMethod: { $ne: "stripe" } },
+          { payment: true },
+          { paymentStatus: "paid" },
+        ],
+      })
+      .sort({ date: -1 });
     res.json({ success: true, data: orders });
   } catch (error) {
     console.error("Could not list admin orders:", error);

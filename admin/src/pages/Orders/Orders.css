@@ -58,6 +58,13 @@
     overflow-wrap: anywhere;
 }
 
+.order-item-date {
+    margin-top: 6px;
+    color: var(--plateful-olive);
+    font-size: 12px;
+    font-weight: 600;
+}
+
 .order-item-name {
     margin-top: 11px;
     margin-bottom: 4px;
@@ -163,6 +170,10 @@
 
     .order-item-name {
         margin-top: 7px;
+    }
+
+    .order-item-date {
+        font-size: 11px;
     }
 }
 
