@@ -10,6 +10,10 @@
         linear-gradient(135deg, #292d23 0%, #20241c 58%, #292d23 100%);
 }
 
+.app:has(.app-download) + .footer {
+    margin-top: 0;
+}
+
 .footer::before {
     position: absolute;
     z-index: -1;

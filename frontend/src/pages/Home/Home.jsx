@@ -306,6 +306,15 @@ const Home = () => {
                 </div>
             </section>
             <AppDownload />
+            <div className='app-download-bridge' aria-hidden='true'>
+                <span className='app-download-bridge-line' />
+                <span className='app-download-bridge-dot' />
+                <p className='app-download-bridge-label'>
+                    GOOD FOOD <span>·</span> GOOD MOOD <span>·</span> ON THE GO
+                </p>
+                <span className='app-download-bridge-dot' />
+                <span className='app-download-bridge-line' />
+            </div>
             <MobileCartBar />
             <FoodDetailsSheet
                 dish={selectedDish}
