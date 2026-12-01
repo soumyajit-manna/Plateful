@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title>{{subject}}</title>
+    <style>
+      @media screen and (max-width: 620px) {
+        .email-shell { padding: 12px !important; }
+        .email-card { border-radius: 14px !important; }
+        .email-gutter { padding-left: 20px !important; padding-right: 20px !important; }
+        .mobile-stack { display: block !important; width: 100% !important; }
+        .mobile-gap { padding-top: 12px !important; }
+        .item-image { width: 58px !important; height: 58px !important; }
+        .email-heading { font-size: 27px !important; }
+      }
+    </style>
+  </head>
+  <body style="margin:0;padding:0;background:#f3f2eb;font-family:Arial,Helvetica,sans-serif;color:#292d25;">
+    <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;">
+      {{event_label}} for order {{order_id}}.
+    </div>
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="width:100%;border-collapse:collapse;background:#f3f2eb;">
+      <tr>
+        <td class="email-shell" align="center" style="padding:28px 16px;">
+          <table class="email-card" role="presentation" width="600" cellspacing="0" cellpadding="0" border="0" style="width:100%;max-width:600px;border-collapse:separate;border-spacing:0;overflow:hidden;border:1px solid #e8e5da;border-radius:20px;background:#fffdf8;box-shadow:0 12px 32px rgba(39,56,47,.08);">
+            <tr>
+              <td class="email-gutter" style="padding:30px 36px 32px;background:#27382f;color:#fffaf3;">
+                <p style="margin:0;font-family:Georgia,'Times New Roman',serif;font-size:32px;line-height:1;letter-spacing:-1px;color:#fffaf3;">
+                  Plate<span style="color:#c2cba8;font-style:italic;">ful</span>
+                </p>
+                <p style="margin:24px 0 10px;font-size:11px;font-weight:bold;letter-spacing:2px;text-transform:uppercase;color:#d9dfc9;">
+                  {{event_label}}
+                </p>
+                <h1 class="email-heading" style="margin:0;font-family:Georgia,'Times New Roman',serif;font-size:32px;font-weight:400;line-height:1.2;color:#fffaf3;">
+                  {{heading}}
+                </h1>
+                <p style="margin:14px 0 0;font-size:14px;line-height:1.7;color:#e3e7d9;">
+                  Hi {{recipient_name}}, {{message}}
+                </p>
+              </td>
+            </tr>
+
+            <tr>
+              <td class="email-gutter" style="padding:26px 36px 10px;">
+                <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="width:100%;border-collapse:collapse;">
+                  <tr>
+                    <td style="padding:0 0 16px;">
+                      <p style="margin:0 0 5px;font-size:11px;font-weight:bold;letter-spacing:1.4px;text-transform:uppercase;color:#858879;">Order number</p>
+                      <p style="margin:0;font-size:16px;font-weight:bold;color:#292d25;">#{{order_id}}</p>
+                    </td>
+                    <td align="right" style="padding:0 0 16px;">
+                      <span style="display:inline-block;padding:8px 12px;border:1px solid #dfe5d4;border-radius:999px;background:#f0f3e8;font-size:12px;font-weight:bold;color:#40513b;">
+                        {{order_status}}
+                      </span>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="mobile-stack" width="50%" valign="top" style="width:50%;padding:14px 10px 14px 0;border-top:1px solid #ece9df;">
+                      <p style="margin:0 0 5px;font-size:11px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;color:#858879;">Order placed</p>
+                      <p style="margin:0;font-size:13px;line-height:1.5;color:#373b32;">{{order_date}}</p>
+                    </td>
+                    <td class="mobile-stack mobile-gap" width="50%" valign="top" style="width:50%;padding:14px 0 14px 10px;border-top:1px solid #ece9df;">
+                      <p style="margin:0 0 5px;font-size:11px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;color:#858879;">Latest update</p>
+                      <p style="margin:0;font-size:13px;line-height:1.5;color:#373b32;">{{event_time}}</p>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="mobile-stack" width="50%" valign="top" style="width:50%;padding:14px 10px 14px 0;border-top:1px solid #ece9df;">
+                      <p style="margin:0 0 5px;font-size:11px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;color:#858879;">Payment method</p>
+                      <p style="margin:0;font-size:13px;line-height:1.5;color:#373b32;">{{payment_method}}</p>
+                    </td>
+                    <td class="mobile-stack mobile-gap" width="50%" valign="top" style="width:50%;padding:14px 0 14px 10px;border-top:1px solid #ece9df;">
+                      <p style="margin:0 0 5px;font-size:11px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;color:#858879;">Payment status</p>
+                      <p style="margin:0;font-size:13px;line-height:1.5;color:#373b32;">{{payment_status}}</p>
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+
+            <tr>
+              <td class="email-gutter" style="padding:18px 36px 8px;">
+                <h2 style="margin:0 0 12px;font-family:Georgia,'Times New Roman',serif;font-size:21px;font-weight:400;color:#292d25;">Your items</h2>
+                <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="width:100%;border-collapse:collapse;">
+                  {{#items}}
+                  <tr>
+                    <td width="78" valign="top" style="width:78px;padding:12px 12px 12px 0;border-top:1px solid #ece9df;">
+                      {{#image_url}}
+                      <img class="item-image" src="{{image_url}}" width="66" height="66" alt="{{name}}" style="display:block;width:66px;height:66px;border:1px solid #e8e5da;border-radius:12px;object-fit:cover;background:#f3f2eb;">
+                      {{/image_url}}
+                      {{^image_url}}
+                      <div class="item-image" style="width:66px;height:66px;border:1px solid #e8e5da;border-radius:12px;background:#f3f2eb;color:#536047;text-align:center;line-height:66px;font-size:12px;font-weight:bold;">PLATEFUL</div>
+                      {{/image_url}}
+                    </td>
+                    <td valign="top" style="padding:12px 8px 12px 0;border-top:1px solid #ece9df;">
+                      <p style="margin:1px 0 4px;font-size:14px;font-weight:bold;line-height:1.4;color:#292d25;">{{name}}</p>
+                      <p style="margin:0;font-size:12px;line-height:1.5;color:#777b70;">{{category}}{{#description}} &middot; {{description}}{{/description}}</p>
+                      <p style="margin:6px 0 0;font-size:12px;color:#65695f;">{{unit_price}} &times; {{quantity}}</p>
+                    </td>
+                    <td align="right" valign="top" style="padding:13px 0 12px;border-top:1px solid #ece9df;font-size:13px;font-weight:bold;white-space:nowrap;color:#292d25;">
+                      {{line_total}}
+                    </td>
+                  </tr>
+                  {{/items}}
+                </table>
+              </td>
+            </tr>
+
+            <tr>
+              <td class="email-gutter" style="padding:10px 36px 24px;">
+                <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="width:100%;border-collapse:collapse;">
+                  <tr>
+                    <td style="padding:7px 0;font-size:13px;color:#65695f;">Subtotal</td>
+                    <td align="right" style="padding:7px 0;font-size:13px;color:#373b32;">{{subtotal}}</td>
+                  </tr>
+                  {{#show_discount}}
+                  <tr>
+                    <td style="padding:7px 0;font-size:13px;color:#536047;">{{discount_label}}</td>
+                    <td align="right" style="padding:7px 0;font-size:13px;color:#536047;">-{{discount}}</td>
+                  </tr>
+                  {{/show_discount}}
+                  {{#show_delivery_fee}}
+                  <tr>
+                    <td style="padding:7px 0;font-size:13px;color:#65695f;">Delivery</td>
+                    <td align="right" style="padding:7px 0;font-size:13px;color:#373b32;">{{delivery_fee}}</td>
+                  </tr>
+                  {{/show_delivery_fee}}
+                  {{#show_platform_fee}}
+                  <tr>
+                    <td style="padding:7px 0;font-size:13px;color:#65695f;">Platform fee</td>
+                    <td align="right" style="padding:7px 0;font-size:13px;color:#373b32;">{{platform_fee}}</td>
+                  </tr>
+                  {{/show_platform_fee}}
+                  <tr>
+                    <td style="padding:14px 0 0;border-top:1px solid #dedecf;font-size:15px;font-weight:bold;color:#292d25;">Total</td>
+                    <td align="right" style="padding:14px 0 0;border-top:1px solid #dedecf;font-size:18px;font-weight:bold;color:#292d25;">{{total}}</td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+
+            <tr>
+              <td class="email-gutter" style="padding:0 36px 24px;">
+                <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="width:100%;border-collapse:collapse;border-radius:14px;background:#f5f4ed;">
+                  <tr>
+                    <td style="padding:18px 20px;">
+                      <p style="margin:0 0 8px;font-size:11px;font-weight:bold;letter-spacing:1.2px;text-transform:uppercase;color:#777b70;">Delivering to</p>
+                      <p style="margin:0 0 6px;font-size:14px;font-weight:bold;color:#292d25;">{{recipient_name}}</p>
+                      <p style="margin:0;font-size:13px;line-height:1.6;color:#55594f;">
+                        {{#delivery_address_lines}}
+                        {{.}}<br>
+                        {{/delivery_address_lines}}
+                        {{delivery_phone}}
+                      </p>
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+
+            <tr>
+              <td align="center" class="email-gutter" style="padding:0 36px 30px;">
+                {{#show_checkout_cta}}
+                <a href="{{checkout_url}}" style="display:inline-block;padding:14px 24px;border-radius:999px;background:#40513b;color:#fffaf3;font-size:14px;font-weight:bold;text-decoration:none;">Complete secure payment</a>
+                {{/show_checkout_cta}}
+                {{^show_checkout_cta}}
+                <a href="{{order_url}}" style="display:inline-block;padding:14px 24px;border-radius:999px;background:#40513b;color:#fffaf3;font-size:14px;font-weight:bold;text-decoration:none;">View my orders</a>
+                {{/show_checkout_cta}}
+                <br>
+                <a href="{{explore_menu_url}}" style="display:inline-block;margin-top:12px;padding:12px 22px;border:1px solid #cdd3bf;border-radius:999px;background:#fffdf8;color:#40513b;font-size:13px;font-weight:bold;text-decoration:none;">Explore menu</a>
+              </td>
+            </tr>
+
+            <tr>
+              <td class="email-gutter" style="padding:18px 36px;background:#f3f2eb;font-size:12px;line-height:1.6;color:#777b70;">
+                Thanks for choosing Plateful.<br>
+                Good food, good mood.
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>

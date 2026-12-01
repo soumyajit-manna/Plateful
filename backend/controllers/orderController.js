@@ -93,6 +93,23 @@ const clearPurchasedCart = async (order) => {
   await userModel.findByIdAndUpdate(order.userId, { cartData });
 };
 
+const getOrderEmailAddress = async (order) => {
+  const user = await userModel.findById(order.userId).select("email");
+  if (!user?.email) {
+    throw new Error(`Could not find an email address for user ${order.userId}.`);
+  }
+  return user.email;
+};
+
+const sendOrderNotification = async (order, eventType, options, errorMessage) => {
+  try {
+    const email = await getOrderEmailAddress(order);
+    await sendOrderEmail(email, order, eventType, options);
+  } catch (error) {
+    console.error(errorMessage, error);
+  }
+};
+
 const sendOrderConfirmation = async (order) => {
   const claim = await orderModel.updateOne(
     { _id: order._id, confirmationEmailSent: { $ne: true } },
@@ -101,27 +118,10 @@ const sendOrderConfirmation = async (order) => {
   if (claim.modifiedCount !== 1) return;
 
   try {
-    const user = await userModel.findById(order.userId).select("email");
-    if (!user?.email) {
-      throw new Error(`Could not find an email address for user ${order.userId}.`);
-    }
-
-    const itemSummary = order.items
-      .map((item) => `${item.name} x ${item.quantity}`)
-      .join(", ");
-    const promoNote = order.promoCode
-      ? `Promo code ${order.promoCode} saved ₹${(order.discountPaise / 100).toFixed(2)}. `
-      : "";
-    const paymentNote =
-      order.paymentMethod === "cod"
-        ? "Payment is due in cash when your order is delivered."
-        : "Your Stripe payment has been confirmed.";
-
-    await sendOrderEmail(
-      user.email,
-      "Your Plateful order is confirmed",
-      `Your order ${order._id} is confirmed. Items: ${itemSummary}. ${promoNote}${paymentNote} Thank you for choosing Plateful!`
-    );
+    const email = await getOrderEmailAddress(order);
+    const eventType =
+      order.paymentMethod === "cod" ? "order_confirmed" : "payment_paid";
+    await sendOrderEmail(email, order, eventType);
   } catch (error) {
     await orderModel.updateOne(
       { _id: order._id },
@@ -158,8 +158,8 @@ const markOrderPaid = async (order) => {
   await sendOrderConfirmation(order);
 };
 
-const markOrderPaymentFailed = async (order) =>
-  orderModel.updateOne(
+const markOrderPaymentFailed = async (order) => {
+  const update = await orderModel.updateOne(
     {
       _id: order._id,
       payment: { $ne: true },
@@ -172,6 +172,16 @@ const markOrderPaymentFailed = async (order) =>
       },
     }
   );
+  if (update.modifiedCount === 1) {
+    void sendOrderNotification(
+      order,
+      "payment_failed",
+      {},
+      "Could not send payment-failure email:"
+    );
+  }
+  return update;
+};
 
 const getOwnedStripeOrder = async (orderId, userId) => {
   if (!mongoose.isValidObjectId(orderId)) return null;
@@ -323,6 +333,12 @@ const placeOrder = async (req, res) => {
 
     order.stripeSessionId = checkoutSession.id;
     await order.save();
+    void sendOrderNotification(
+      order,
+      "payment_pending",
+      { checkoutUrl: checkoutSession.url },
+      "Could not send payment-pending email:"
+    );
 
     return res.json({
       success: true,
@@ -573,23 +589,17 @@ const updateStatus = async (req, res) => {
       });
     }
 
+    const statusChanged = order.status !== status;
     order.status = status;
     await order.save();
 
-    const user = await userModel.findById(order.userId);
-    const foodDetails = order.items
-      .map((item) => `${item.name} x ${item.quantity}`)
-      .join(", ");
-    const message = `Your order ${orderId} is now marked as "${status}". Items: ${foodDetails}. Thank you for choosing Plateful!`;
-
-    if (user?.email) {
-      sendOrderEmail(
-        user.email,
-        "Your Plateful order status has been updated",
-        message
-      ).catch((error) => {
-        console.error("Could not send order status email:", error);
-      });
+    if (statusChanged) {
+      void sendOrderNotification(
+        order,
+        "status_updated",
+        {},
+        "Could not send order-status email:"
+      );
     }
 
     return res.json({ success: true, message: "Status Updated" });

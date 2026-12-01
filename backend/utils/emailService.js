@@ -1,3 +1,8 @@
+import {
+  buildOrderEmailParams,
+  getExploreMenuUrl,
+} from "./orderEmail.js";
+
 const EMAILJS_API_URL = "https://api.emailjs.com/api/v1.0/email/send";
 
 const sendTemplateEmail = async (templateId, templateParams) => {
@@ -33,13 +38,13 @@ const sendWelcomeEmail = (email, name) =>
   sendTemplateEmail(process.env.EMAILJS_WELCOME_TEMPLATE_ID, {
     to_email: email,
     user_name: name,
+    explore_menu_url: getExploreMenuUrl(),
   });
 
-const sendOrderEmail = (email, subject, message) =>
+const sendOrderEmail = (email, order, eventType, options) =>
   sendTemplateEmail(process.env.EMAILJS_ORDER_TEMPLATE_ID, {
     to_email: email,
-    subject,
-    message,
+    ...buildOrderEmailParams(order, eventType, options),
   });
 
 export { sendWelcomeEmail, sendOrderEmail };

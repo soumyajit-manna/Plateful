@@ -106,6 +106,7 @@ Create `backend/.env` locally (never commit it) or configure the same values in 
 | `EMAILJS_WELCOME_TEMPLATE_ID` | Welcome-email template |
 | `EMAILJS_ORDER_TEMPLATE_ID` | Order and status email template |
 | `FRONTEND_URL` | Optional customer-app URL for Stripe success/cancel redirects; defaults to the live Plateful site |
+| `BACKEND_URL` | Optional public backend origin used to resolve legacy food-image paths; defaults to the current Render API |
 | `PORT` | Optional API port; defaults to `4000` |
 | `CLOUDINARY_CLOUD_NAME` | Cloudinary cloud name |
 | `CLOUDINARY_API_KEY` | Cloudinary API key |
@@ -134,6 +135,7 @@ Cart and user-order routes use customer JWT middleware. Food management and admi
 ## Current implementation notes
 
 - The checkout return URL is configured with `FRONTEND_URL`; its default is the live Plateful Vercel site.
+- Order emails cover COD confirmations, Stripe payment pending/paid/failed updates, and fulfillment status changes. They include item images, order/payment/delivery details, timestamps, and an Explore menu button. Replace the HTML body in the EmailJS order template with `backend/templates/order-update.html`, set its recipient to `{{to_email}}` and subject to `{{subject}}`, and keep the double-brace variables/sections intact. The Explore menu URL is also sent to the welcome template as `{{explore_menu_url}}`; add a button using that variable to its HTML. Product images use public HTTPS URLs; set `BACKEND_URL` if legacy `/images` links need a different API origin.
 - `render.yaml` defines static-site services for `frontend/` and `admin/`; it does not define the backend service or its environment variables.
 - The order-status screen fetches the latest status when opened/refreshed; there is no WebSocket/push tracking.
 - Stripe Checkout redirects to Stripe-hosted checkout. The return page retrieves and validates the stored Checkout Session; signed webhooks at `/api/order/webhook` are the authoritative payment/expiry updates. Configure `STRIPE_WEBHOOK_SECRET` in the backend host and subscribe to `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, and `checkout.session.expired`.
