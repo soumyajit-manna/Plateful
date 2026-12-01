@@ -87,9 +87,17 @@ export const calculateOrderAmountPaise = (items, deliveryChargePaise) => {
 
 export class PromoCodeError extends Error {}
 
-export const calculateOrderPricing = (items, promoCode, deliveryChargePaise) => {
+export const calculateOrderPricing = (
+  items,
+  promoCode,
+  deliveryChargePaise,
+  platformFeePaise
+) => {
   if (!Number.isSafeInteger(deliveryChargePaise) || deliveryChargePaise < 0) {
     throw new Error("Delivery charge is invalid.");
+  }
+  if (!Number.isSafeInteger(platformFeePaise) || platformFeePaise < 0) {
+    throw new Error("Platform fee is invalid.");
   }
   if (promoCode !== undefined && promoCode !== null && typeof promoCode !== "string") {
     throw new PromoCodeError("Enter a valid promo code.");
@@ -121,7 +129,9 @@ export const calculateOrderPricing = (items, promoCode, deliveryChargePaise) => 
     subtotalPaise > 0 && subtotalPaise < FREE_DELIVERY_THRESHOLD_PAISE
       ? deliveryChargePaise
       : 0;
-  const amountPaise = subtotalPaise - discountPaise + deliveryFeePaise;
+  const appliedPlatformFeePaise = subtotalPaise > 0 ? platformFeePaise : 0;
+  const amountPaise =
+    subtotalPaise - discountPaise + deliveryFeePaise + appliedPlatformFeePaise;
   if (!Number.isSafeInteger(amountPaise)) {
     throw new Error("Order total is too large.");
   }
@@ -132,6 +142,7 @@ export const calculateOrderPricing = (items, promoCode, deliveryChargePaise) => 
     discountPercent: offer?.discountPercent || 0,
     promoCode: offer ? normalizedPromoCode : "",
     deliveryFeePaise,
+    platformFeePaise: appliedPlatformFeePaise,
     amountPaise,
   };
 };

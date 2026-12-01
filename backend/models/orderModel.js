@@ -9,6 +9,7 @@ const orderSchema = new mongoose.Schema({
   discountPaise: { type: Number, default: 0 },
   promoCode: { type: String, default: "" },
   deliveryFeePaise: { type: Number },
+  platformFeePaise: { type: Number },
   address: { type: Object, required: true },
   status: { type: String, default: "Food Processing" },
   date: { type: Date, default: Date.now },

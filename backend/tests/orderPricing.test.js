@@ -59,43 +59,46 @@ test("rejects invalid quantities and unavailable menu items", () => {
 test("waives delivery from ₹399 without a code and applies the 10% offer", () => {
   const items = [{ price: 399, quantity: 1 }];
 
-  assert.deepEqual(calculateOrderPricing(items, "", 2000), {
+  assert.deepEqual(calculateOrderPricing(items, "", 2000, 500), {
     subtotalPaise: 39900,
     discountPaise: 0,
     discountPercent: 0,
     promoCode: "",
     deliveryFeePaise: 0,
-    amountPaise: 39900,
+    platformFeePaise: 500,
+    amountPaise: 40400,
   });
-  assert.deepEqual(calculateOrderPricing(items, " plateful10 ", 2000), {
+  assert.deepEqual(calculateOrderPricing(items, " plateful10 ", 2000, 500), {
     subtotalPaise: 39900,
     discountPaise: 3990,
     discountPercent: 10,
     promoCode: "PLATEFUL10",
     deliveryFeePaise: 0,
-    amountPaise: 35910,
+    platformFeePaise: 500,
+    amountPaise: 36410,
   });
 });
 
 test("applies the 25% offer only from ₹599 and charges delivery below ₹399", () => {
   assert.equal(
-    calculateOrderPricing([{ price: 398.99, quantity: 1 }], "", 2000).amountPaise,
-    41899
+    calculateOrderPricing([{ price: 398.99, quantity: 1 }], "", 2000, 500).amountPaise,
+    42399
   );
-  assert.deepEqual(calculateOrderPricing([{ price: 599, quantity: 1 }], "PLATEFUL25", 2000), {
+  assert.deepEqual(calculateOrderPricing([{ price: 599, quantity: 1 }], "PLATEFUL25", 2000, 500), {
     subtotalPaise: 59900,
     discountPaise: 14975,
     discountPercent: 25,
     promoCode: "PLATEFUL25",
     deliveryFeePaise: 0,
-    amountPaise: 44925,
+    platformFeePaise: 500,
+    amountPaise: 45425,
   });
   assert.throws(
-    () => calculateOrderPricing([{ price: 598.99, quantity: 1 }], "PLATEFUL25", 2000),
+    () => calculateOrderPricing([{ price: 598.99, quantity: 1 }], "PLATEFUL25", 2000, 500),
     PromoCodeError
   );
   assert.throws(
-    () => calculateOrderPricing([{ price: 599, quantity: 1 }], "UNKNOWN", 2000),
+    () => calculateOrderPricing([{ price: 599, quantity: 1 }], "UNKNOWN", 2000, 500),
     PromoCodeError
   );
 });

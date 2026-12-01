@@ -4,6 +4,7 @@ export const PROMO_CODE_OFFERS = {
 }
 
 const FREE_DELIVERY_THRESHOLD_PAISE = 39900
+const PLATFORM_FEE_PAISE = 500
 
 export const normalizePromoCode = (code) =>
     typeof code === 'string' ? code.trim().toUpperCase() : ''
@@ -50,6 +51,7 @@ export const calculatePromotionQuote = (subtotalPaise, promoCode, deliveryCharge
     const deliveryFeePaise = subtotalPaise > 0 && subtotalPaise < FREE_DELIVERY_THRESHOLD_PAISE
         ? deliveryChargePaise
         : 0
+    const platformFeePaise = subtotalPaise > 0 ? PLATFORM_FEE_PAISE : 0
 
     return {
         promoCode: isPromoValid ? normalizedPromoCode : '',
@@ -57,7 +59,8 @@ export const calculatePromotionQuote = (subtotalPaise, promoCode, deliveryCharge
         discountPercent: isPromoValid ? offer.discountPercent : 0,
         discountPaise,
         deliveryFeePaise,
-        amountPaise: subtotalPaise - discountPaise + deliveryFeePaise,
+        platformFeePaise,
+        amountPaise: subtotalPaise - discountPaise + deliveryFeePaise + platformFeePaise,
     }
 }
 

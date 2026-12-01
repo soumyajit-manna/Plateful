@@ -16,6 +16,7 @@ import { stripeSessionMatchesOrder } from "../utils/stripeCheckout.js";
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 const currency = "inr";
 const deliveryCharge = 20;
+const platformFee = 5;
 const frontendUrl = (process.env.FRONTEND_URL || "https://plateful-food.vercel.app").replace(/\/+$/, "");
 
 const getAddress = (address) => {
@@ -214,19 +215,25 @@ const placeOrder = async (req, res) => {
 
     const foods = await foodModel.find({ _id: { $in: itemIds } });
     const items = buildOrderItems(requestedItems, foods);
-    const pricing = calculateOrderPricing(items, req.body.promoCode, deliveryCharge * 100);
+    const pricing = calculateOrderPricing(
+      items,
+      req.body.promoCode,
+      deliveryCharge * 100,
+      platformFee * 100
+    );
     const {
       subtotalPaise,
       discountPaise,
       discountPercent,
       promoCode,
       deliveryFeePaise,
+      platformFeePaise,
       amountPaise,
     } = pricing;
     if (!isExpectedAmountCurrent(req.body.expectedAmountPaise, amountPaise)) {
       return res.status(409).json({
         success: false,
-        message: "Menu prices, promotion, or delivery charges changed. Please review your cart and try again.",
+        message: "Menu prices, promotion, or fees changed. Please review your cart and try again.",
       });
     }
 
@@ -237,6 +244,7 @@ const placeOrder = async (req, res) => {
       discountPaise,
       promoCode,
       deliveryFeePaise,
+      platformFeePaise,
       amount: amountPaise / 100,
       amountPaise,
       address,
@@ -286,6 +294,14 @@ const placeOrder = async (req, res) => {
         quantity: 1,
       });
     }
+    lineItems.push({
+      price_data: {
+        currency,
+        product_data: { name: "Platform Fee" },
+        unit_amount: platformFeePaise,
+      },
+      quantity: 1,
+    });
 
     checkoutSession = await stripe.checkout.sessions.create({
       line_items: lineItems,

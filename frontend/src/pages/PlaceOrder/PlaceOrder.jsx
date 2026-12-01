@@ -341,6 +341,10 @@ const PlaceOrder = () => {
                                     : `${currency}${formatPaise(quote.deliveryFeePaise)}`}
                             </strong>
                         </div>
+                        <div className='place-order-summary-line'>
+                            <span>Platform fee</span>
+                            <strong>{currency}{formatPaise(quote.platformFeePaise)}</strong>
+                        </div>
                         {quote.discountPaise > 0 && (
                             <div className='place-order-summary-line place-order-summary-discount'>
                                 <span>Promo ({quote.promoCode})</span>

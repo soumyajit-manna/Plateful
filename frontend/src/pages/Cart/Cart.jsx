@@ -25,6 +25,7 @@ const Cart = () => {
     } = useContext(StoreContext)
     const navigate = useNavigate()
     const [promoInput, setPromoInput] = useState(appliedPromoCode)
+    const [showPromoOffers, setShowPromoOffers] = useState(false)
     const cartProducts = food_list.filter((item) => cartItems[item._id] > 0)
     const unavailableProducts = cartProducts.filter((item) => item.isAvailable === false)
     const hasUnavailableItems = unavailableProducts.length > 0
@@ -55,7 +56,30 @@ const Cart = () => {
         }
 
         setAppliedPromoCode(promoCode)
+        setPromoInput(promoCode)
         toast.success(`${promoCode} applied. You save ${currency}${formatPaise(promoQuote.discountPaise)}.`)
+    }
+
+    const togglePromoOffer = (code) => {
+        if (appliedPromoCode === code) {
+            setAppliedPromoCode('')
+            setPromoInput('')
+            return
+        }
+
+        const promoQuote = calculatePromotionQuote(
+            subtotalPaise,
+            code,
+            deliveryCharge * 100
+        )
+        if (promoQuote.promoError) {
+            toast.error(promoQuote.promoError)
+            return
+        }
+
+        setAppliedPromoCode(code)
+        setPromoInput(code)
+        toast.success(`${code} applied. You save ${currency}${formatPaise(promoQuote.discountPaise)}.`)
     }
 
     const removePromoCode = () => {
@@ -173,6 +197,10 @@ const Cart = () => {
                                         : `${currency}${formatPaise(quote.deliveryFeePaise)}`}
                                 </strong>
                             </div>
+                            <div className='cart-summary-line'>
+                                <span>Platform fee</span>
+                                <strong>{currency}{formatPaise(quote.platformFeePaise)}</strong>
+                            </div>
                             {quote.discountPaise > 0 && (
                                 <div className='cart-summary-line cart-summary-discount'>
                                     <span>Promo ({quote.promoCode})</span>
@@ -232,6 +260,47 @@ const Cart = () => {
                                     <span>Orders with a food subtotal of {currency}399 or more get free delivery.</span>
                                 )}
                             </div>
+                            <button
+                                className='cart-promo-offers-toggle'
+                                type='button'
+                                aria-expanded={showPromoOffers}
+                                aria-controls='cart-promo-offers'
+                                onClick={() => setShowPromoOffers((isShown) => !isShown)}
+                            >
+                                {showPromoOffers ? 'Hide promo codes' : 'View all promo codes'}
+                                <span aria-hidden='true'>{showPromoOffers ? '−' : '+'}</span>
+                            </button>
+                            {showPromoOffers && (
+                                <div id='cart-promo-offers' className='cart-promo-offers'>
+                                    <article className='cart-promo-offer'>
+                                        <div>
+                                            <strong>PLATEFUL10</strong>
+                                            <p>10% off food subtotal on orders of {currency}399+.</p>
+                                        </div>
+                                        <button
+                                            type='button'
+                                            aria-pressed={appliedPromoCode === 'PLATEFUL10'}
+                                            onClick={() => togglePromoOffer('PLATEFUL10')}
+                                        >
+                                            {appliedPromoCode === 'PLATEFUL10' ? 'Remove' : 'Apply'}
+                                        </button>
+                                    </article>
+                                    <article className='cart-promo-offer'>
+                                        <div>
+                                            <strong>PLATEFUL25</strong>
+                                            <p>25% off food subtotal on orders of {currency}599+.</p>
+                                        </div>
+                                        <button
+                                            type='button'
+                                            aria-pressed={appliedPromoCode === 'PLATEFUL25'}
+                                            onClick={() => togglePromoOffer('PLATEFUL25')}
+                                        >
+                                            {appliedPromoCode === 'PLATEFUL25' ? 'Remove' : 'Apply'}
+                                        </button>
+                                    </article>
+                                    <p className='cart-promo-offers-note'>Both offers include free delivery when eligible.</p>
+                                </div>
+                            )}
                         </div>
 
                         <button
