@@ -1,3 +1,9 @@
+const FREE_DELIVERY_THRESHOLD_PAISE = 39900;
+const PROMO_OFFERS = {
+  PLATEFUL10: { discountPercent: 10, minimumSubtotalPaise: 39900 },
+  PLATEFUL25: { discountPercent: 25, minimumSubtotalPaise: 59900 },
+};
+
 export const buildOrderItems = (requestedItems, foods) => {
   if (!Array.isArray(requestedItems) || requestedItems.length === 0) {
     throw new Error("Your cart is empty.");
@@ -49,25 +55,85 @@ export const buildOrderItems = (requestedItems, foods) => {
   });
 };
 
+export const calculateItemsSubtotalPaise = (items) => {
+  const subtotalPaise = items.reduce((total, item) => {
+    const lineTotal = Math.round(item.price * 100) * item.quantity;
+    if (!Number.isSafeInteger(lineTotal)) {
+      throw new Error("Order total is too large.");
+    }
+
+    return total + lineTotal;
+  }, 0);
+
+  if (!Number.isSafeInteger(subtotalPaise)) {
+    throw new Error("Order total is too large.");
+  }
+
+  return subtotalPaise;
+};
+
 export const calculateOrderAmountPaise = (items, deliveryChargePaise) => {
   if (!Number.isSafeInteger(deliveryChargePaise) || deliveryChargePaise < 0) {
     throw new Error("Delivery charge is invalid.");
   }
 
-  const itemTotal = items.reduce((total, item) => {
-    const lineTotal = Math.round(item.price * 100) * item.quantity;
-    if (!Number.isSafeInteger(lineTotal)) {
-      throw new Error("Order total is too large.");
-    }
-    return total + lineTotal;
-  }, 0);
-
-  const amountPaise = itemTotal + deliveryChargePaise;
+  const amountPaise = calculateItemsSubtotalPaise(items) + deliveryChargePaise;
   if (!Number.isSafeInteger(amountPaise)) {
     throw new Error("Order total is too large.");
   }
 
   return amountPaise;
+};
+
+export class PromoCodeError extends Error {}
+
+export const calculateOrderPricing = (items, promoCode, deliveryChargePaise) => {
+  if (!Number.isSafeInteger(deliveryChargePaise) || deliveryChargePaise < 0) {
+    throw new Error("Delivery charge is invalid.");
+  }
+  if (promoCode !== undefined && promoCode !== null && typeof promoCode !== "string") {
+    throw new PromoCodeError("Enter a valid promo code.");
+  }
+
+  const subtotalPaise = calculateItemsSubtotalPaise(items);
+  const normalizedPromoCode = promoCode?.trim().toUpperCase() || "";
+  const offer = normalizedPromoCode ? PROMO_OFFERS[normalizedPromoCode] : null;
+  if (normalizedPromoCode && !offer) {
+    throw new PromoCodeError("This promo code is not valid.");
+  }
+  if (offer && subtotalPaise < offer.minimumSubtotalPaise) {
+    const minimumSubtotal = offer.minimumSubtotalPaise / 100;
+    throw new PromoCodeError(
+      `${normalizedPromoCode} requires a food subtotal of ₹${minimumSubtotal} or more.`
+    );
+  }
+
+  let discountPaise = 0;
+  if (offer) {
+    const wholeRupees = Math.floor(subtotalPaise / 100);
+    const remainingPaise = subtotalPaise % 100;
+    discountPaise =
+      wholeRupees * offer.discountPercent +
+      Math.round((remainingPaise * offer.discountPercent) / 100);
+  }
+
+  const deliveryFeePaise =
+    subtotalPaise > 0 && subtotalPaise < FREE_DELIVERY_THRESHOLD_PAISE
+      ? deliveryChargePaise
+      : 0;
+  const amountPaise = subtotalPaise - discountPaise + deliveryFeePaise;
+  if (!Number.isSafeInteger(amountPaise)) {
+    throw new Error("Order total is too large.");
+  }
+
+  return {
+    subtotalPaise,
+    discountPaise,
+    discountPercent: offer?.discountPercent || 0,
+    promoCode: offer ? normalizedPromoCode : "",
+    deliveryFeePaise,
+    amountPaise,
+  };
 };
 
 export const isExpectedAmountCurrent = (expectedAmountPaise, actualAmountPaise) =>

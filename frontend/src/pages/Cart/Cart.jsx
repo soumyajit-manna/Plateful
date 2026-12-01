@@ -1,28 +1,67 @@
 import './Cart.css'
-import { useContext } from 'react'
+import { useContext, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { toast } from 'react-toastify'
 import { StoreContext } from '../../context/StoreContext'
 import { foodImageUrl } from '../../utils/foodImageUrl'
+import {
+    calculateCartSubtotalPaise,
+    calculatePromotionQuote,
+    formatPaise,
+    normalizePromoCode,
+} from '../../utils/promoPricing'
 
 const Cart = () => {
     const {
         cartItems,
+        appliedPromoCode,
+        setAppliedPromoCode,
         food_list,
         addToCart,
         removeFromCart,
         currency,
-        getTotalCartAmount,
         deliveryCharge,
         url,
     } = useContext(StoreContext)
     const navigate = useNavigate()
+    const [promoInput, setPromoInput] = useState(appliedPromoCode)
     const cartProducts = food_list.filter((item) => cartItems[item._id] > 0)
     const unavailableProducts = cartProducts.filter((item) => item.isAvailable === false)
     const hasUnavailableItems = unavailableProducts.length > 0
     const itemCount = cartProducts.reduce((count, item) => count + cartItems[item._id], 0)
-    const subtotal = getTotalCartAmount()
-    const deliveryFee = subtotal === 0 ? 0 : deliveryCharge
-    const total = subtotal + deliveryFee
+    const subtotalPaise = calculateCartSubtotalPaise(food_list, cartItems)
+    const quote = calculatePromotionQuote(
+        subtotalPaise,
+        appliedPromoCode,
+        deliveryCharge * 100
+    )
+    const promoCode = normalizePromoCode(promoInput)
+
+    const applyPromoCode = (event) => {
+        event.preventDefault()
+        if (!promoCode) {
+            toast.error('Enter a promo code to apply.')
+            return
+        }
+
+        const promoQuote = calculatePromotionQuote(
+            subtotalPaise,
+            promoCode,
+            deliveryCharge * 100
+        )
+        if (promoQuote.promoError) {
+            toast.error(promoQuote.promoError)
+            return
+        }
+
+        setAppliedPromoCode(promoCode)
+        toast.success(`${promoCode} applied. You save ${currency}${formatPaise(promoQuote.discountPaise)}.`)
+    }
+
+    const removePromoCode = () => {
+        setAppliedPromoCode('')
+        setPromoInput('')
+    }
 
     return (
         <main className='cart-page'>
@@ -120,17 +159,31 @@ const Cart = () => {
                         <div className='cart-summary-lines'>
                             <div className='cart-summary-line'>
                                 <span>Subtotal</span>
-                                <strong>{currency}{subtotal}</strong>
+                                <strong>{currency}{formatPaise(subtotalPaise)}</strong>
                             </div>
                             <div className='cart-summary-line'>
                                 <span>Delivery</span>
-                                <strong>{currency}{deliveryFee}</strong>
+                                <strong className={quote.deliveryFeePaise === 0 ? 'is-free' : ''}>
+                                    {quote.deliveryFeePaise === 0
+                                        ? (
+                                            <>
+                                                FREE <del>{currency}{formatPaise(deliveryCharge * 100)}</del>
+                                            </>
+                                        )
+                                        : `${currency}${formatPaise(quote.deliveryFeePaise)}`}
+                                </strong>
                             </div>
+                            {quote.discountPaise > 0 && (
+                                <div className='cart-summary-line cart-summary-discount'>
+                                    <span>Promo ({quote.promoCode})</span>
+                                    <strong>−{currency}{formatPaise(quote.discountPaise)}</strong>
+                                </div>
+                            )}
                         </div>
 
                         <div className='cart-summary-total'>
                             <span>Total</span>
-                            <strong>{currency}{total}</strong>
+                            <strong>{currency}{formatPaise(quote.amountPaise)}</strong>
                         </div>
 
                         {hasUnavailableItems && (
@@ -141,9 +194,43 @@ const Cart = () => {
 
                         <div className='cart-promocode'>
                             <label htmlFor='cart-promo-code'>Have a promo code?</label>
-                            <div className='cart-promocode-input'>
-                                <input id='cart-promo-code' type='text' placeholder='Enter code' />
-                                <button type='button'>Apply</button>
+                            <form className='cart-promocode-input' onSubmit={applyPromoCode}>
+                                <input
+                                    id='cart-promo-code'
+                                    type='text'
+                                    placeholder='Enter code'
+                                    value={promoInput}
+                                    onChange={(event) => {
+                                        const nextInput = event.target.value
+                                        setPromoInput(nextInput)
+                                        if (normalizePromoCode(nextInput) !== appliedPromoCode) {
+                                            setAppliedPromoCode('')
+                                        }
+                                    }}
+                                    autoCapitalize='characters'
+                                    autoComplete='off'
+                                    aria-describedby='cart-promo-status'
+                                />
+                                <button type='submit'>Apply</button>
+                            </form>
+                            <div id='cart-promo-status' className='cart-promo-status' aria-live='polite'>
+                                {appliedPromoCode && quote.promoError ? (
+                                    <>
+                                        <span className='has-error'>{quote.promoError}</span>
+                                        <button className='cart-promo-remove' type='button' onClick={removePromoCode}>
+                                            Remove code
+                                        </button>
+                                    </>
+                                ) : appliedPromoCode ? (
+                                    <>
+                                        <span>{quote.promoCode} applied — save {currency}{formatPaise(quote.discountPaise)}.</span>
+                                        <button className='cart-promo-remove' type='button' onClick={removePromoCode}>
+                                            Remove
+                                        </button>
+                                    </>
+                                ) : (
+                                    <span>Orders with a food subtotal of {currency}399 or more get free delivery.</span>
+                                )}
                             </div>
                         </div>
 

@@ -7,8 +7,9 @@ import userModel from "../models/userModel.js";
 import { sendOrderEmail } from "../utils/emailService.js";
 import {
   buildOrderItems,
-  calculateOrderAmountPaise,
+  calculateOrderPricing,
   isExpectedAmountCurrent,
+  PromoCodeError,
 } from "../utils/orderPricing.js";
 import { stripeSessionMatchesOrder } from "../utils/stripeCheckout.js";
 
@@ -107,6 +108,9 @@ const sendOrderConfirmation = async (order) => {
     const itemSummary = order.items
       .map((item) => `${item.name} x ${item.quantity}`)
       .join(", ");
+    const promoNote = order.promoCode
+      ? `Promo code ${order.promoCode} saved ₹${(order.discountPaise / 100).toFixed(2)}. `
+      : "";
     const paymentNote =
       order.paymentMethod === "cod"
         ? "Payment is due in cash when your order is delivered."
@@ -115,7 +119,7 @@ const sendOrderConfirmation = async (order) => {
     await sendOrderEmail(
       user.email,
       "Your Plateful order is confirmed",
-      `Your order ${order._id} is confirmed. Items: ${itemSummary}. ${paymentNote} Thank you for choosing Plateful!`
+      `Your order ${order._id} is confirmed. Items: ${itemSummary}. ${promoNote}${paymentNote} Thank you for choosing Plateful!`
     );
   } catch (error) {
     await orderModel.updateOne(
@@ -210,17 +214,29 @@ const placeOrder = async (req, res) => {
 
     const foods = await foodModel.find({ _id: { $in: itemIds } });
     const items = buildOrderItems(requestedItems, foods);
-    const amountPaise = calculateOrderAmountPaise(items, deliveryCharge * 100);
+    const pricing = calculateOrderPricing(items, req.body.promoCode, deliveryCharge * 100);
+    const {
+      subtotalPaise,
+      discountPaise,
+      discountPercent,
+      promoCode,
+      deliveryFeePaise,
+      amountPaise,
+    } = pricing;
     if (!isExpectedAmountCurrent(req.body.expectedAmountPaise, amountPaise)) {
       return res.status(409).json({
         success: false,
-        message: "Menu prices or delivery charges changed. Please review your cart and try again.",
+        message: "Menu prices, promotion, or delivery charges changed. Please review your cart and try again.",
       });
     }
 
     order = await orderModel.create({
       userId: req.body.userId,
       items,
+      subtotalPaise,
+      discountPaise,
+      promoCode,
+      deliveryFeePaise,
       amount: amountPaise / 100,
       amountPaise,
       address,
@@ -240,22 +256,36 @@ const placeOrder = async (req, res) => {
       });
     }
 
-    const lineItems = items.map((item) => ({
-      price_data: {
-        currency,
-        product_data: { name: item.name },
-        unit_amount: Math.round(item.price * 100),
-      },
-      quantity: item.quantity,
-    }));
-    lineItems.push({
-      price_data: {
-        currency,
-        product_data: { name: "Delivery Charges" },
-        unit_amount: deliveryCharge * 100,
-      },
-      quantity: 1,
-    });
+    const itemCount = items.reduce((count, item) => count + item.quantity, 0);
+    const lineItems = discountPaise > 0
+      ? [{
+          price_data: {
+            currency,
+            product_data: {
+              name: `Food order (${itemCount} items, ${discountPercent}% off with ${promoCode})`,
+            },
+            unit_amount: subtotalPaise - discountPaise,
+          },
+          quantity: 1,
+        }]
+      : items.map((item) => ({
+          price_data: {
+            currency,
+            product_data: { name: item.name },
+            unit_amount: Math.round(item.price * 100),
+          },
+          quantity: item.quantity,
+        }));
+    if (deliveryFeePaise > 0) {
+      lineItems.push({
+        price_data: {
+          currency,
+          product_data: { name: "Delivery Charges" },
+          unit_amount: deliveryFeePaise,
+        },
+        quantity: 1,
+      });
+    }
 
     checkoutSession = await stripe.checkout.sessions.create({
       line_items: lineItems,
@@ -295,6 +325,9 @@ const placeOrder = async (req, res) => {
       await markOrderPaymentFailed(order);
     }
     if (error instanceof Error && error.message.startsWith("Please ")) {
+      return res.status(400).json({ success: false, message: error.message });
+    }
+    if (error instanceof PromoCodeError) {
       return res.status(400).json({ success: false, message: error.message });
     }
     if (

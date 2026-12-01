@@ -11,6 +11,7 @@ const StoreContextProvider = (props) => {
     const [food_list, setFoodList] = useState([]);
     const [foodListLoaded, setFoodListLoaded] = useState(false);
     const [cartItems, setCartItems] = useState({});
+    const [appliedPromoCode, setAppliedPromoCode] = useState("");
     const [token, setToken] = useState("")
     const [isInitialDataLoaded, setIsInitialDataLoaded] = useState(false)
     const currency = "₹";
@@ -127,6 +128,8 @@ const StoreContextProvider = (props) => {
         isInitialDataLoaded,
         menu_list,
         cartItems,
+        appliedPromoCode,
+        setAppliedPromoCode,
         addToCart,
         removeFromCart,
         getTotalCartAmount,

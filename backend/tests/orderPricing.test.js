@@ -3,7 +3,9 @@ import test from "node:test";
 import {
   buildOrderItems,
   calculateOrderAmountPaise,
+  calculateOrderPricing,
   isExpectedAmountCurrent,
+  PromoCodeError,
 } from "../utils/orderPricing.js";
 import { stripeSessionMatchesOrder } from "../utils/stripeCheckout.js";
 
@@ -51,6 +53,50 @@ test("rejects invalid quantities and unavailable menu items", () => {
         { ...foods[0], isAvailable: false },
       ]),
     /sold out/
+  );
+});
+
+test("waives delivery from ₹399 without a code and applies the 10% offer", () => {
+  const items = [{ price: 399, quantity: 1 }];
+
+  assert.deepEqual(calculateOrderPricing(items, "", 2000), {
+    subtotalPaise: 39900,
+    discountPaise: 0,
+    discountPercent: 0,
+    promoCode: "",
+    deliveryFeePaise: 0,
+    amountPaise: 39900,
+  });
+  assert.deepEqual(calculateOrderPricing(items, " plateful10 ", 2000), {
+    subtotalPaise: 39900,
+    discountPaise: 3990,
+    discountPercent: 10,
+    promoCode: "PLATEFUL10",
+    deliveryFeePaise: 0,
+    amountPaise: 35910,
+  });
+});
+
+test("applies the 25% offer only from ₹599 and charges delivery below ₹399", () => {
+  assert.equal(
+    calculateOrderPricing([{ price: 398.99, quantity: 1 }], "", 2000).amountPaise,
+    41899
+  );
+  assert.deepEqual(calculateOrderPricing([{ price: 599, quantity: 1 }], "PLATEFUL25", 2000), {
+    subtotalPaise: 59900,
+    discountPaise: 14975,
+    discountPercent: 25,
+    promoCode: "PLATEFUL25",
+    deliveryFeePaise: 0,
+    amountPaise: 44925,
+  });
+  assert.throws(
+    () => calculateOrderPricing([{ price: 598.99, quantity: 1 }], "PLATEFUL25", 2000),
+    PromoCodeError
+  );
+  assert.throws(
+    () => calculateOrderPricing([{ price: 599, quantity: 1 }], "UNKNOWN", 2000),
+    PromoCodeError
   );
 });
 

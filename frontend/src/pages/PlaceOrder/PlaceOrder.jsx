@@ -4,37 +4,41 @@ import { toast } from 'react-toastify';
 import axios from 'axios'
 import { StoreContext } from '../../context/StoreContext';
 import { useNavigate } from 'react-router-dom';
+import {
+    calculateCartSubtotalPaise,
+    calculatePromotionQuote,
+    formatPaise,
+} from '../../utils/promoPricing'
 
 
 const PlaceOrder = () => {
 
     const {
-        getTotalCartAmount,
         currency,
         token,
         food_list,
         cartItems,
         url,
         deliveryCharge,
+        appliedPromoCode,
+        setAppliedPromoCode,
         setCartItems,
         isInitialDataLoaded,
     } = useContext(StoreContext)
     const [paymentMethod, setPaymentMethod] = useState('stripe')
     const [isSubmitting, setIsSubmitting] = useState(false)
     const navigate = useNavigate()
-    const subtotal = getTotalCartAmount()
-    const deliveryFee = subtotal === 0 ? 0 : deliveryCharge
-    const total = subtotal + deliveryFee
+    const subtotalPaise = calculateCartSubtotalPaise(food_list, cartItems)
+    const quote = calculatePromotionQuote(
+        subtotalPaise,
+        appliedPromoCode,
+        deliveryCharge * 100
+    )
     const itemCount = food_list.reduce((count, item) => count + (cartItems[item._id] || 0), 0)
     const unavailableItems = food_list.filter(
         (item) => cartItems[item._id] > 0 && item.isAvailable === false
     )
     const hasUnavailableItems = unavailableItems.length > 0
-    const expectedAmountPaise = food_list.reduce(
-        (amount, item) => amount + Math.round(item.price * 100) * (cartItems[item._id] || 0),
-        0
-    ) + (subtotal === 0 ? 0 : deliveryCharge * 100)
-
     const [data, setData] = useState({
         firstName: '',
         lastName: '',
@@ -61,6 +65,10 @@ const PlaceOrder = () => {
             toast.error('Remove sold-out items from your cart before ordering.')
             return
         }
+        if (appliedPromoCode && quote.promoError) {
+            toast.error(quote.promoError)
+            return
+        }
 
         const items = Object.entries(cartItems)
             .filter(([, quantity]) => quantity > 0)
@@ -74,7 +82,8 @@ const PlaceOrder = () => {
                     address: data,
                     items,
                     paymentMethod,
-                    expectedAmountPaise,
+                    promoCode: quote.promoCode,
+                    expectedAmountPaise: quote.amountPaise,
                 },
                 { headers: { token } }
             )
@@ -85,6 +94,7 @@ const PlaceOrder = () => {
 
             if (paymentMethod === 'cod') {
                 setCartItems({})
+                setAppliedPromoCode('')
                 toast.success('Order placed. Please pay in cash when it is delivered.')
                 navigate('/myorders')
                 return
@@ -105,10 +115,10 @@ const PlaceOrder = () => {
         if (!token) {
             toast.error("To place an order sign in first")
             navigate('/cart')
-        } else if (subtotal === 0) {
+        } else if (subtotalPaise === 0) {
             navigate('/cart')
         }
-    }, [isInitialDataLoaded, token, subtotal, navigate])
+    }, [isInitialDataLoaded, token, subtotalPaise, navigate])
 
     return (
         <form onSubmit={placeOrder} className='place-order'>
@@ -317,18 +327,41 @@ const PlaceOrder = () => {
                     <div className='place-order-summary-lines'>
                         <div className='place-order-summary-line'>
                             <span>Subtotal</span>
-                            <strong>{currency}{subtotal}</strong>
+                            <strong>{currency}{formatPaise(subtotalPaise)}</strong>
                         </div>
                         <div className='place-order-summary-line'>
                             <span>Delivery</span>
-                            <strong>{currency}{deliveryFee}</strong>
+                            <strong className={quote.deliveryFeePaise === 0 ? 'is-free' : ''}>
+                                {quote.deliveryFeePaise === 0
+                                    ? (
+                                        <>
+                                            FREE <del>{currency}{formatPaise(deliveryCharge * 100)}</del>
+                                        </>
+                                    )
+                                    : `${currency}${formatPaise(quote.deliveryFeePaise)}`}
+                            </strong>
                         </div>
+                        {quote.discountPaise > 0 && (
+                            <div className='place-order-summary-line place-order-summary-discount'>
+                                <span>Promo ({quote.promoCode})</span>
+                                <strong>−{currency}{formatPaise(quote.discountPaise)}</strong>
+                            </div>
+                        )}
                     </div>
 
                     <div className='place-order-summary-total'>
                         <span>Total</span>
-                        <strong>{currency}{total}</strong>
+                        <strong>{currency}{formatPaise(quote.amountPaise)}</strong>
                     </div>
+
+                    {appliedPromoCode && quote.promoError && (
+                        <div className='place-order-promo-warning' role='alert'>
+                            <p>{quote.promoError}</p>
+                            <button type='button' onClick={() => setAppliedPromoCode('')}>
+                                Remove promo code
+                            </button>
+                        </div>
+                    )}
 
                     {hasUnavailableItems && (
                         <div className='place-order-unavailable-warning' role='alert'>
@@ -339,7 +372,11 @@ const PlaceOrder = () => {
                         </div>
                     )}
 
-                    <button className='place-order-submit' type='submit' disabled={isSubmitting || hasUnavailableItems}>
+                    <button
+                        className='place-order-submit'
+                        type='submit'
+                        disabled={isSubmitting || hasUnavailableItems || Boolean(appliedPromoCode && quote.promoError)}
+                    >
                         {isSubmitting
                             ? 'Placing your order…'
                             : paymentMethod === 'cod'

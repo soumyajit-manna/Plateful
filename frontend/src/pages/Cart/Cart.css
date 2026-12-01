@@ -323,6 +323,20 @@
     font-weight: 550;
 }
 
+.cart-summary-line strong.is-free {
+    color: #d3d9bd;
+}
+
+.cart-summary-line strong del {
+    margin-left: 4px;
+    color: #adb49c;
+    font-size: 10px;
+}
+
+.cart-summary-discount strong {
+    color: #d3d9bd;
+}
+
 .cart-summary-total {
     display: flex;
     align-items: baseline;
@@ -384,6 +398,11 @@
     color: #a9aa9b;
 }
 
+.cart-promocode-input input:focus-visible {
+    outline: 2px solid #c2cba8;
+    outline-offset: 3px;
+}
+
 .cart-promocode-input button {
     min-height: 32px;
     padding: 0 12px;
@@ -401,6 +420,44 @@
 .cart-promocode-input button:hover {
     color: #273021;
     background: #c2cba8;
+}
+
+.cart-promocode-input button:focus-visible,
+.cart-promo-remove:focus-visible {
+    outline: 2px solid #d6ddbf;
+    outline-offset: 2px;
+}
+
+.cart-promocode-input button:disabled {
+    cursor: wait;
+    opacity: 0.65;
+}
+
+.cart-promo-status {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 9px;
+    color: #c9cfb6;
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+.cart-promo-status .has-error {
+    color: #f0c1b6;
+}
+
+.cart-promo-remove {
+    flex-shrink: 0;
+    padding: 0;
+    border: 0;
+    color: #e5e8d8;
+    background: transparent;
+    cursor: pointer;
+    font: inherit;
+    font-weight: 650;
+    text-decoration: underline;
 }
 
 .cart-checkout-button {

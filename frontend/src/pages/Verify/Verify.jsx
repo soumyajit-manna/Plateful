@@ -6,7 +6,13 @@ import './Verify.css'
 import { StoreContext } from '../../context/StoreContext';
 
 const Verify = () => {
-    const { url, token, isInitialDataLoaded, setCartItems } = useContext(StoreContext)
+    const {
+        url,
+        token,
+        isInitialDataLoaded,
+        setCartItems,
+        setAppliedPromoCode,
+    } = useContext(StoreContext)
     const [searchParams] = useSearchParams();
     const orderId = searchParams.get("orderId")
     const sessionId = searchParams.get("session_id")
@@ -35,6 +41,7 @@ const Verify = () => {
 
             if (response.data.success && response.data.paid) {
                 setCartItems({})
+                setAppliedPromoCode('')
                 navigate("/myorders", { replace: true });
                 return
             }
@@ -60,7 +67,7 @@ const Verify = () => {
         } finally {
             setIsRetrying(false)
         }
-    }, [isCancelled, navigate, orderId, sessionId, setCartItems, token, url])
+    }, [isCancelled, navigate, orderId, sessionId, setAppliedPromoCode, setCartItems, token, url])
 
     useEffect(() => {
         if (!isInitialDataLoaded) return
