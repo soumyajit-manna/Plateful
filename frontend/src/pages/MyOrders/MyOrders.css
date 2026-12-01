@@ -46,7 +46,7 @@
     max-width: 720px;
     color: #302f28;
     font-family: "DM Serif Display", Georgia, serif;
-    font-size: clamp(38px, 5vw, 58px);
+    font-size: var(--page-heading-size);
     font-weight: 400;
     line-height: 1.08;
     letter-spacing: -0.045em;
@@ -656,7 +656,7 @@
     }
 
     .my-orders-heading h1 {
-        font-size: clamp(38px, 9vw, 50px);
+        font-size: var(--page-heading-size);
     }
 
     .my-orders-summary {
@@ -713,7 +713,7 @@
 
 @media (max-width: 480px) {
     .my-orders-heading h1 {
-        font-size: 39px;
+        font-size: var(--page-heading-size);
     }
 
     .my-orders-intro {

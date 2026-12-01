@@ -37,7 +37,7 @@
 .place-order-heading h1 {
     color: #302d24;
     font-family: "DM Serif Display", Georgia, serif;
-    font-size: clamp(38px, 4.5vw, 56px);
+    font-size: var(--page-heading-size);
     font-weight: 400;
     letter-spacing: -0.04em;
     line-height: 1.05;
@@ -540,7 +540,7 @@
     }
 
     .place-order-heading h1 {
-        font-size: clamp(37px, 9.5vw, 48px);
+        font-size: var(--page-heading-size);
     }
 
     .place-order-layout {

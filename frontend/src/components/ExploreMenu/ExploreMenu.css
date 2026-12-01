@@ -50,7 +50,7 @@
 .explore-menu-intro h2 {
     color: var(--menu-ink);
     font-family: "DM Serif Display", Georgia, serif;
-    font-size: clamp(32px, 3.8vw, 48px);
+    font-size: var(--page-heading-size);
     font-weight: 400;
     letter-spacing: -0.035em;
     line-height: 1.06;
@@ -372,7 +372,7 @@
 
     .explore-menu-intro h2 {
         max-width: 420px;
-        font-size: clamp(32px, 8.5vw, 42px);
+        font-size: var(--page-heading-size);
     }
 
     .explore-menu-text {

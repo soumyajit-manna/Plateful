@@ -8,6 +8,7 @@
 :root {
   --site-content-max: 1440px;
   --site-content-gutter: clamp(16px, 2.1vw, 24px);
+  --page-heading-size: clamp(36px, 4vw, 48px);
 }
 html {
   scroll-behavior: smooth;

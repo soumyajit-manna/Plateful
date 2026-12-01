@@ -67,7 +67,7 @@
     max-width: 560px;
     color: #302d24;
     font-family: "DM Serif Display", Georgia, serif;
-    font-size: clamp(38px, 4.7vw, 60px);
+    font-size: var(--page-heading-size);
     font-weight: 400;
     letter-spacing: -0.035em;
     line-height: 1.02;
@@ -426,7 +426,7 @@
     }
 
     .app-download-copy h2 {
-        font-size: clamp(38px, 5.5vw, 52px);
+        font-size: var(--page-heading-size);
     }
 
     .app-download-platforms {
@@ -473,7 +473,7 @@
 
     .app-download-copy h2 {
         max-width: 460px;
-        font-size: clamp(38px, 9.5vw, 52px);
+        font-size: var(--page-heading-size);
     }
 
     .app-download-description {
