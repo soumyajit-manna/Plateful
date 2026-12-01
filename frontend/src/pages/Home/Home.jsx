@@ -9,17 +9,32 @@ import MobileCartBar from '../../components/MobileCartBar/MobileCartBar'
 import FoodDetailsSheet from '../../components/FoodDetailsSheet/FoodDetailsSheet'
 import PromoOffers from '../../components/PromoOffers/PromoOffers'
 import { StoreContext } from '../../context/StoreContext'
+import { menu_list } from '../../assets/assets'
+import { foodImageUrl } from '../../utils/foodImageUrl'
 
 const Home = () => {
 
     const [category, setCategory] = useState('All')
+    const [featuredCategory, setFeaturedCategory] = useState('Pizza')
     const [selectedDish, setSelectedDish] = useState(null)
-    const { food_list } = useContext(StoreContext)
-    const featuredDish = food_list.find((item) => item.name?.trim().toLowerCase() === 'chicken oriental pizza')
-        || food_list.find((item) => item.category?.toLowerCase() === 'pizza')
-        || food_list.find((item) => item.name?.trim().toLowerCase() === 'crispy chicken')
-        || food_list.find((item) => item.category?.toLowerCase() === 'chicken')
-        || food_list[0]
+    const { food_list, url } = useContext(StoreContext)
+    const featuredItems = menu_list.map((menuItem, index) => {
+        const categoryItems = food_list.filter(
+            (item) => item.category?.trim().toLowerCase() === menuItem.menu_name.toLowerCase()
+        )
+        const featuredDish = menuItem.menu_name === 'Pizza'
+            ? categoryItems.find((item) => item.name?.trim().toLowerCase() === 'chicken oriental pizza')
+                || categoryItems.find((item) => item.isAvailable !== false)
+                || categoryItems[0]
+            : categoryItems.find((item) => item.isAvailable !== false) || categoryItems[0]
+
+        return {
+            category: menuItem.menu_name,
+            dish: featuredDish || food_list[index % Math.max(food_list.length, 1)],
+        }
+    }).filter((item) => item.dish)
+    const featuredDish = featuredItems.find((item) => item.category === featuredCategory)?.dish
+        || featuredItems[0]?.dish
 
     return (
         <div className="home-page">
@@ -37,12 +52,40 @@ const Home = () => {
                         <p>A closer look at something delicious from the menu.</p>
                     </div>
                     <div className="home-featured-stage">
+                        <div className="home-featured-orbit" role="group" aria-label="Choose a featured food category">
+                            {featuredItems.map((item, index) => {
+                                const angle = (index / menu_list.length) * Math.PI * 2 - Math.PI / 2
+                                const isSelected = item.category === featuredCategory
+                                const orbitStyle = {
+                                    '--orbit-x': `${Math.cos(angle) * 190}px`,
+                                    '--orbit-y': `${Math.sin(angle) * 190}px`,
+                                    '--orbit-x-mobile': `${Math.cos(angle) * 136}px`,
+                                    '--orbit-y-mobile': `${Math.sin(angle) * 140}px`,
+                                }
+
+                                return (
+                                    <button
+                                        className={`home-featured-orbit-item${isSelected ? ' is-selected' : ''}`}
+                                        key={item.category}
+                                        type="button"
+                                        aria-label={`Feature ${item.dish.name} from ${item.category}`}
+                                        aria-pressed={isSelected}
+                                        style={{ ...orbitStyle, animationDelay: `${index * 35}ms` }}
+                                        onClick={() => setFeaturedCategory(item.category)}
+                                    >
+                                        <img src={foodImageUrl(item.dish.image, url)} alt="" />
+                                        <span>{item.category}</span>
+                                    </button>
+                                )
+                            })}
+                        </div>
                         <span className="home-featured-orbit-label" aria-hidden="true">
                             A PICK<br />WORTH SHARING
                         </span>
                         <span className="home-featured-orbit-star" aria-hidden="true">✦</span>
                         <div className="home-featured-food">
                             <FoodItem
+                                key={`${featuredCategory}-${featuredDish._id}`}
                                 id={featuredDish._id}
                                 name={featuredDish.name}
                                 description={featuredDish.description}
