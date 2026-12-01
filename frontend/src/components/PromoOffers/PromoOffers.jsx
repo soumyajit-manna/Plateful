@@ -59,9 +59,6 @@ const PromoOffers = () => {
             className={`home-promos${isVisible ? ' is-visible' : ''}`}
             aria-labelledby='home-promos-title'
         >
-            <div className='home-promos-orbit home-promos-orbit--one' aria-hidden='true' />
-            <div className='home-promos-orbit home-promos-orbit--two' aria-hidden='true' />
-
             <div className='home-promos-heading'>
                 <p className='home-promos-eyebrow'>
                     <span aria-hidden='true'>✦</span>

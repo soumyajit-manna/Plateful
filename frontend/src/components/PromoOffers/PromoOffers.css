@@ -48,33 +48,6 @@
     pointer-events: none;
 }
 
-.home-promos-orbit {
-    position: absolute;
-    z-index: -1;
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: #e0c58c;
-    box-shadow: 0 0 0 7px rgba(224, 197, 140, 0.08), 0 0 25px rgba(224, 197, 140, 0.38);
-    pointer-events: none;
-}
-
-.home-promos-orbit--one {
-    top: 17%;
-    left: 42%;
-    animation: promo-orbit-float 5s ease-in-out infinite;
-}
-
-.home-promos-orbit--two {
-    right: 7%;
-    bottom: 17%;
-    width: 5px;
-    height: 5px;
-    background: #c9d2ac;
-    box-shadow: 0 0 0 6px rgba(201, 210, 172, 0.08), 0 0 20px rgba(201, 210, 172, 0.35);
-    animation: promo-orbit-float 6.5s ease-in-out -2s infinite;
-}
-
 .home-promos-heading,
 .home-promos-offers,
 .home-promos-footnote {
@@ -398,17 +371,6 @@
     font-size: 9px;
     line-height: 1.5;
     text-align: right;
-}
-
-@keyframes promo-orbit-float {
-    0%,
-    100% {
-        transform: translateY(0);
-    }
-
-    50% {
-        transform: translateY(-9px);
-    }
 }
 
 @media (max-width: 850px) {
