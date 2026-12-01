@@ -2,7 +2,7 @@ import './Home.css'
 import Header from '../../components/Header/Header'
 import ExploreMenu from '../../components/ExploreMenu/ExploreMenu'
 import FoodItem from '../../components/FoodItem/FoodItem'
-import { useContext, useState } from 'react'
+import { useContext, useEffect, useState } from 'react'
 import FoodDisplay from '../../components/FoodDisplay/FoodDisplay'
 import AppDownload from '../../components/AppDownload/AppDownload'
 import MobileCartBar from '../../components/MobileCartBar/MobileCartBar'
@@ -16,6 +16,12 @@ const Home = () => {
 
     const [category, setCategory] = useState('All')
     const [featuredCategory, setFeaturedCategory] = useState('Pizza')
+    const [prefersReducedMotion, setPrefersReducedMotion] = useState(
+        () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    )
+    const [isOrbitSpinning, setIsOrbitSpinning] = useState(
+        () => !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    )
     const [selectedDish, setSelectedDish] = useState(null)
     const { food_list, url } = useContext(StoreContext)
     const featuredItems = menu_list.map((menuItem, index) => {
@@ -36,6 +42,17 @@ const Home = () => {
     const featuredDish = featuredItems.find((item) => item.category === featuredCategory)?.dish
         || featuredItems[0]?.dish
 
+    useEffect(() => {
+        const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)')
+        const handleMotionPreferenceChange = (event) => {
+            setPrefersReducedMotion(event.matches)
+            setIsOrbitSpinning(!event.matches)
+        }
+
+        motionPreference.addEventListener('change', handleMotionPreferenceChange)
+        return () => motionPreference.removeEventListener('change', handleMotionPreferenceChange)
+    }, [])
+
     return (
         <div className="home-page">
             <Header />
@@ -49,10 +66,16 @@ const Home = () => {
                             </p>
                             <h2 id="home-featured-title">Meet your next <span>favorite.</span></h2>
                         </div>
-                        <p>A closer look at something delicious from the menu.</p>
+                        <p className="home-featured-subtitle">
+                            A closer look at something delicious from the menu.
+                        </p>
                     </div>
                     <div className="home-featured-stage">
-                        <div className="home-featured-orbit" role="group" aria-label="Choose a featured food category">
+                        <div
+                            className={`home-featured-orbit${isOrbitSpinning ? ' is-spinning' : ''}`}
+                            role="group"
+                            aria-label="Choose a featured food category"
+                        >
                             {featuredItems.map((item, index) => {
                                 const angle = (index / menu_list.length) * Math.PI * 2 - Math.PI / 2
                                 const isSelected = item.category === featuredCategory
@@ -96,6 +119,28 @@ const Home = () => {
                                 category={featuredDish.category}
                                 imagePriority
                                 onOpenDetails={setSelectedDish}
+                                footerAction={(
+                                    <button
+                                        className="home-featured-spin"
+                                        type="button"
+                                        aria-label={isOrbitSpinning ? 'Pause food orbit' : 'Play food orbit'}
+                                        aria-pressed={isOrbitSpinning}
+                                        disabled={prefersReducedMotion}
+                                        title={prefersReducedMotion
+                                            ? 'Orbit spinning is disabled by your reduced motion setting'
+                                            : undefined}
+                                        onClick={() => setIsOrbitSpinning((isSpinning) => !isSpinning)}
+                                    >
+                                        <span className="home-featured-spin-icon" aria-hidden="true">
+                                            <svg viewBox="0 0 24 24">
+                                                {isOrbitSpinning
+                                                    ? <path d="M8 5v14M16 5v14" />
+                                                    : <path d="m8 5 11 7-11 7V5Z" />}
+                                            </svg>
+                                        </span>
+                                        <span>{isOrbitSpinning ? 'Pause' : 'Play'}</span>
+                                    </button>
+                                )}
                             />
                         </div>
                     </div>

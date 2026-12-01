@@ -54,12 +54,72 @@
     font-style: italic;
 }
 
-.home-featured-heading > p {
+.home-featured-subtitle {
     max-width: 290px;
     margin-bottom: 3px;
     color: #817d70;
     font-size: 13px;
     line-height: 1.7;
+}
+
+.home-featured-spin {
+    display: inline-flex;
+    min-height: 40px;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 7px;
+    padding: 4px 12px 4px 5px;
+    border: 1px solid rgba(83, 96, 71, 0.22);
+    border-radius: 999px;
+    color: #46523e;
+    background: #f7f6ed;
+    box-shadow: 0 6px 16px rgba(55, 63, 43, 0.09);
+    cursor: pointer;
+    font: inherit;
+    font-size: 11px;
+    font-weight: 650;
+    transition: transform 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
+}
+
+.home-featured-spin:hover:not(:disabled) {
+    transform: translateY(-2px);
+    background: #eff0e5;
+    box-shadow: 0 9px 20px rgba(55, 63, 43, 0.14);
+}
+
+.home-featured-spin:focus-visible {
+    outline: 2px solid #536047;
+    outline-offset: 3px;
+}
+
+.home-featured-spin:disabled {
+    cursor: not-allowed;
+    opacity: 0.58;
+}
+
+.home-featured-spin-icon {
+    display: grid;
+    width: 28px;
+    height: 28px;
+    flex: 0 0 auto;
+    place-items: center;
+    border-radius: 50%;
+    color: #fffdf7;
+    background: #536047;
+}
+
+.home-featured-spin-icon svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.7;
+}
+
+.home-featured-spin[aria-pressed="true"] .home-featured-spin-icon svg {
+    animation: featured-orbit-spin 2.4s linear infinite;
 }
 
 .home-featured-stage {
@@ -76,6 +136,15 @@
     z-index: 3;
     inset: 0;
     pointer-events: none;
+    transform-origin: 21.8% 50%;
+}
+
+.home-featured-orbit.is-spinning {
+    animation: featured-orbit-spin 12s linear infinite;
+}
+
+.home-featured-orbit.is-spinning .home-featured-orbit-item img {
+    animation: featured-orbit-counter-spin 12s linear infinite;
 }
 
 .home-featured-orbit-item {
@@ -215,6 +284,10 @@
     padding-top: 19px;
 }
 
+.home-featured-food .food-item-actions {
+    gap: 7px;
+}
+
 @keyframes featured-category-enter {
     from {
         opacity: 0;
@@ -224,6 +297,18 @@
     to {
         opacity: 1;
         filter: blur(0);
+    }
+}
+
+@keyframes featured-orbit-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes featured-orbit-counter-spin {
+    to {
+        transform: rotate(-360deg);
     }
 }
 
@@ -583,6 +668,13 @@
 }
 
 @media (max-width: 1100px) {
+    .home-featured-heading {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 10px;
+        margin-bottom: 16px;
+    }
+
     .home-featured-stage {
         min-height: 0;
         grid-template-columns: minmax(0, 1fr);
@@ -608,6 +700,10 @@
     .home-featured-orbit-item {
         top: calc(30px + min(37vw, 150px) + var(--orbit-y-tablet));
         left: calc(50% + var(--orbit-x-tablet));
+    }
+
+    .home-featured-orbit {
+        transform-origin: 50% calc(30px + min(37vw, 150px));
     }
 }
 
@@ -641,6 +737,10 @@
         font-size: clamp(32px, 8vw, 40px);
     }
 
+    .home-featured-subtitle {
+        max-width: 100%;
+    }
+
     .home-featured-stage {
         min-height: 0;
         grid-template-columns: minmax(0, 1fr);
@@ -653,6 +753,10 @@
         left: calc(50% + var(--orbit-x-mobile));
         width: 50px;
         height: 50px;
+    }
+
+    .home-featured-orbit {
+        transform-origin: 50% calc(30px + min(32vw, 120px));
     }
 
     .home-featured-orbit-item img {
@@ -690,8 +794,29 @@
 
     .home-featured-food .food-item-footer {
         justify-content: center;
-        gap: 22px;
+        gap: 16px;
         margin-top: 20px;
+    }
+
+    .home-featured-food .food-item-actions {
+        gap: 6px;
+    }
+
+    .home-featured-food .home-featured-spin {
+        min-height: 34px;
+        gap: 4px;
+        padding: 2px 8px 2px 3px;
+        font-size: 10px;
+    }
+
+    .home-featured-food .home-featured-spin-icon {
+        width: 24px;
+        height: 24px;
+    }
+
+    .home-featured-food .home-featured-spin-icon svg {
+        width: 14px;
+        height: 14px;
     }
 
     .home-featured-food .food-item-name {
@@ -802,6 +927,10 @@
     .home-featured-orbit-item {
         top: calc(30px + min(26vw, 85px) + var(--orbit-y-narrow));
         left: calc(50% + var(--orbit-x-narrow));
+    }
+
+    .home-featured-orbit {
+        transform-origin: 50% calc(30px + min(26vw, 85px));
     }
 
     .home-featured-food .food-item-img-container {

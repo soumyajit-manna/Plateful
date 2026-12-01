@@ -17,6 +17,7 @@ const FoodItem = ({
     imagePriority = false,
     style,
     onOpenDetails,
+    footerAction,
 }) => {
     const { cartItems, addToCart, removeFromCart, url } = useContext(StoreContext);
     const quantity = cartItems[id] || 0;
@@ -69,45 +70,48 @@ const FoodItem = ({
                 <p className='food-item-desc'>{description}</p>
                 <div className='food-item-footer'>
                     <p className='food-item-price'><span>₹</span>{price}</p>
-                    {quantity === 0 ? (
-                        <button
-                            className='food-item-add'
-                            type='button'
-                            aria-label={`Add ${name} to cart`}
-                            disabled={!isAvailable}
-                            onClick={handleAddToCart}
-                        >
-                            <span className='food-item-add-icon' aria-hidden='true'>
-                                <svg viewBox='0 0 24 24'>
-                                    <path d='M12 5v14M5 12h14' />
-                                </svg>
-                            </span>
-                            <span>{isAvailable ? 'Add' : 'Sold out'}</span>
-                        </button>
-                    ) : (
-                        <div className='food-item-counter' role='group' aria-label={`Quantity controls for ${name}`}>
+                    <div className='food-item-actions'>
+                        {quantity === 0 ? (
                             <button
+                                className='food-item-add'
                                 type='button'
-                                aria-label={`Remove one ${name}`}
-                                onClick={() => removeFromCart(id)}
-                            >
-                                <svg viewBox='0 0 20 20' aria-hidden='true'>
-                                    <path d='M4 10h12' />
-                                </svg>
-                            </button>
-                            <span aria-live='polite'>{quantity}</span>
-                            <button
-                                type='button'
-                                aria-label={`Add one ${name}`}
+                                aria-label={`Add ${name} to cart`}
                                 disabled={!isAvailable}
                                 onClick={handleAddToCart}
                             >
-                                <svg viewBox='0 0 20 20' aria-hidden='true'>
-                                    <path d='M10 4v12M4 10h12' />
-                                </svg>
+                                <span className='food-item-add-icon' aria-hidden='true'>
+                                    <svg viewBox='0 0 24 24'>
+                                        <path d='M12 5v14M5 12h14' />
+                                    </svg>
+                                </span>
+                                <span>{isAvailable ? 'Add' : 'Sold out'}</span>
                             </button>
-                        </div>
-                    )}
+                        ) : (
+                            <div className='food-item-counter' role='group' aria-label={`Quantity controls for ${name}`}>
+                                <button
+                                    type='button'
+                                    aria-label={`Remove one ${name}`}
+                                    onClick={() => removeFromCart(id)}
+                                >
+                                    <svg viewBox='0 0 20 20' aria-hidden='true'>
+                                        <path d='M4 10h12' />
+                                    </svg>
+                                </button>
+                                <span aria-live='polite'>{quantity}</span>
+                                <button
+                                    type='button'
+                                    aria-label={`Add one ${name}`}
+                                    disabled={!isAvailable}
+                                    onClick={handleAddToCart}
+                                >
+                                    <svg viewBox='0 0 20 20' aria-hidden='true'>
+                                        <path d='M10 4v12M4 10h12' />
+                                    </svg>
+                                </button>
+                            </div>
+                        )}
+                        {footerAction}
+                    </div>
                 </div>
             </div>
         </article>
@@ -126,6 +130,7 @@ FoodItem.propTypes = {
     imagePriority: PropTypes.bool,
     style: PropTypes.object,
     onOpenDetails: PropTypes.func,
+    footerAction: PropTypes.node,
 };
 
 export default FoodItem;
