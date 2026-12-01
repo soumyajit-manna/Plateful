@@ -67,6 +67,13 @@ const Navbar = ({ setShowLogin }) => {
             <nav id="navbar-navigation" className={`navbar-menu ${mobileMenuOpen ? 'is-open' : ''}`} aria-label="Main navigation">
                 <Link to="/" onClick={() => { setMenu("home"); setMobileMenuOpen(false) }} className={location.pathname === '/' && menu === 'home' ? "active" : ""}>Home</Link>
                 <Link to="/#explore-menu" onClick={(event) => handleSectionNavigation(event, 'explore-menu', 'menu')} className={menu === 'menu' ? "active" : ""}>Menu</Link>
+                <Link
+                    to="/#promos"
+                    onClick={(event) => handleSectionNavigation(event, 'promos', 'promos')}
+                    className={menu === 'promos' ? "active navbar-promo-link" : "navbar-promo-link"}
+                >
+                    Promos
+                </Link>
                 <Link to="/#app-download" onClick={(event) => handleSectionNavigation(event, 'app-download', 'mobile-app')} className={menu === 'mobile-app' ? "active" : ""}>Our app</Link>
                 <Link to="/#footer" onClick={(event) => handleSectionNavigation(event, 'footer', 'contact us')} className={menu === 'contact us' ? "active" : ""}>Contact</Link>
                 {token && (
@@ -78,6 +85,13 @@ const Navbar = ({ setShowLogin }) => {
                         My orders
                     </Link>
                 )}
+                <a
+                    className="navbar-admin-link"
+                    href="https://plateful-admin.onrender.com"
+                    onClick={() => setMobileMenuOpen(false)}
+                >
+                    Admin
+                </a>
             </nav>
 
             <div className="navbar-actions">

@@ -56,6 +56,7 @@ const PromoOffers = () => {
     return (
         <section
             ref={sectionRef}
+            id='promos'
             className={`home-promos${isVisible ? ' is-visible' : ''}`}
             aria-labelledby='home-promos-title'
         >
