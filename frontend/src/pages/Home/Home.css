@@ -883,6 +883,7 @@
         grid-template-columns: 1fr;
         gap: 26px;
         padding: 36px 0;
+        margin-bottom: clamp(20px, 7vw, 28px);
     }
 
     .home-promise-list {
