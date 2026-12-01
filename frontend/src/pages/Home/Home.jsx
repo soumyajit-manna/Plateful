@@ -171,6 +171,49 @@ const Home = () => {
                 setCategory={setCategory}
                 onOpenDetails={setSelectedDish}
             />
+            <section className="home-promise" aria-labelledby="home-promise-title">
+                <div className="home-promise-heading">
+                    <p className="home-promise-eyebrow">THE PLATEFUL PROMISE</p>
+                    <h2 id="home-promise-title">A little care goes <span>a long way.</span></h2>
+                    <p>
+                        From the first menu scroll to the final update, we keep the experience
+                        thoughtful and easy to follow.
+                    </p>
+                </div>
+
+                <div className="home-promise-carousel">
+                    <ol className="home-promise-list" aria-label="The Plateful promises" aria-live="off">
+                        <li>
+                            <span className="home-promise-number">01</span>
+                            <div>
+                                <h3>A menu for every mood</h3>
+                                <p>Comfort-food favorites and new discoveries, all in one place.</p>
+                            </div>
+                        </li>
+                        <li>
+                            <span className="home-promise-number">02</span>
+                            <div>
+                                <h3>A clear view at checkout</h3>
+                                <p>Review your items, delivery charge, and total before you order.</p>
+                            </div>
+                        </li>
+                        <li>
+                            <span className="home-promise-number">03</span>
+                            <div>
+                                <h3>Your order, easy to revisit</h3>
+                                <p>Find the latest order status whenever you need it in My Orders.</p>
+                            </div>
+                        </li>
+                        <li className="home-promise-clone" aria-hidden="true">
+                            <span className="home-promise-number">01</span>
+                            <div>
+                                <h3>A menu for every mood</h3>
+                                <p>Comfort-food favorites and new discoveries, all in one place.</p>
+                            </div>
+                        </li>
+                    </ol>
+                </div>
+            </section>
             <section className="home-how" id="how-it-works" aria-labelledby="home-how-title">
                 <div className="home-how-panel">
                     <div className="home-how-heading">
@@ -260,49 +303,6 @@ const Home = () => {
                             </li>
                         </ol>
                     </div>
-                </div>
-            </section>
-            <section className="home-promise" aria-labelledby="home-promise-title">
-                <div className="home-promise-heading">
-                    <p className="home-promise-eyebrow">THE PLATEFUL PROMISE</p>
-                    <h2 id="home-promise-title">A little care goes <span>a long way.</span></h2>
-                    <p>
-                        From the first menu scroll to the final update, we keep the experience
-                        thoughtful and easy to follow.
-                    </p>
-                </div>
-
-                <div className="home-promise-carousel">
-                    <ol className="home-promise-list" aria-label="The Plateful promises" aria-live="off">
-                        <li>
-                            <span className="home-promise-number">01</span>
-                            <div>
-                                <h3>A menu for every mood</h3>
-                                <p>Comfort-food favorites and new discoveries, all in one place.</p>
-                            </div>
-                        </li>
-                        <li>
-                            <span className="home-promise-number">02</span>
-                            <div>
-                                <h3>A clear view at checkout</h3>
-                                <p>Review your items, delivery charge, and total before you order.</p>
-                            </div>
-                        </li>
-                        <li>
-                            <span className="home-promise-number">03</span>
-                            <div>
-                                <h3>Your order, easy to revisit</h3>
-                                <p>Find the latest order status whenever you need it in My Orders.</p>
-                            </div>
-                        </li>
-                        <li className="home-promise-clone" aria-hidden="true">
-                            <span className="home-promise-number">01</span>
-                            <div>
-                                <h3>A menu for every mood</h3>
-                                <p>Comfort-food favorites and new discoveries, all in one place.</p>
-                            </div>
-                        </li>
-                    </ol>
                 </div>
             </section>
             <AppDownload />
