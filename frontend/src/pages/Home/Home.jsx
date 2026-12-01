@@ -57,12 +57,12 @@ const Home = () => {
                                 const angle = (index / menu_list.length) * Math.PI * 2 - Math.PI / 2
                                 const isSelected = item.category === featuredCategory
                                 const orbitStyle = {
-                                    '--orbit-x': `${Math.cos(angle) * 190}px`,
-                                    '--orbit-y': `${Math.sin(angle) * 190}px`,
-                                    '--orbit-x-tablet': `${Math.cos(angle) * 170}px`,
-                                    '--orbit-y-tablet': `${Math.sin(angle) * 170}px`,
-                                    '--orbit-x-mobile': `${Math.cos(angle) * 126}px`,
-                                    '--orbit-y-mobile': `${Math.sin(angle) * 126}px`,
+                                    '--orbit-x': `${Math.cos(angle) * 192}px`,
+                                    '--orbit-y': `${Math.sin(angle) * 192}px`,
+                                    '--orbit-x-tablet': `${Math.cos(angle) * 177}px`,
+                                    '--orbit-y-tablet': `${Math.sin(angle) * 177}px`,
+                                    '--orbit-x-mobile': `${Math.cos(angle) * 145}px`,
+                                    '--orbit-y-mobile': `${Math.sin(angle) * 145}px`,
                                     '--orbit-x-narrow': `${Math.cos(angle) * 110}px`,
                                     '--orbit-y-narrow': `${Math.sin(angle) * 110}px`,
                                 }
