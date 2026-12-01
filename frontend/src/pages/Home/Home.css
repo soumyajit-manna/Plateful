@@ -887,6 +887,15 @@
     }
 
     .home-promise-heading {
+        display: block;
+    }
+
+    .home-promise-eyebrow {
+        margin-bottom: 0;
+    }
+
+    .home-promise-heading h2,
+    .home-promise-heading > p:last-of-type {
         display: none;
     }
 
