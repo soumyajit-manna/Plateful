@@ -36,20 +36,26 @@ const Home = () => {
                         </div>
                         <p>A closer look at something delicious from the menu.</p>
                     </div>
-                    <div className="home-featured-card">
-                        <FoodItem
-                            id={featuredDish._id}
-                            name={featuredDish.name}
-                            description={featuredDish.description}
-                            price={featuredDish.price}
-                            image={featuredDish.image}
-                            imageUrl={featuredDish.name?.trim().toLowerCase() === 'chicken oriental pizza'
-                                ? '/chicken-oriental-pizza-pexels.jpg'
-                                : undefined}
-                            category={featuredDish.category}
-                            imagePriority
-                            onOpenDetails={setSelectedDish}
-                        />
+                    <div className="home-featured-stage">
+                        <span className="home-featured-orbit-label" aria-hidden="true">
+                            A PICK<br />WORTH SHARING
+                        </span>
+                        <span className="home-featured-orbit-star" aria-hidden="true">✦</span>
+                        <div className="home-featured-food">
+                            <FoodItem
+                                id={featuredDish._id}
+                                name={featuredDish.name}
+                                description={featuredDish.description}
+                                price={featuredDish.price}
+                                image={featuredDish.image}
+                                imageUrl={featuredDish.name?.trim().toLowerCase() === 'chicken oriental pizza'
+                                    ? '/chicken-oriental-pizza-pexels.jpg'
+                                    : undefined}
+                                category={featuredDish.category}
+                                imagePriority
+                                onOpenDetails={setSelectedDish}
+                            />
+                        </div>
                     </div>
                 </section>
             )}
