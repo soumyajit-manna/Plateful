@@ -1,19 +1,9 @@
-const FRONTEND_URL = (
-  process.env.FRONTEND_URL || "https://plateful-food.vercel.app"
-).replace(/\/+$/, "");
-
 const EMAIL_COPY = {
   order_confirmed: {
     subject: "Your Plateful order is confirmed",
     eventLabel: "Order confirmed",
     heading: "Your order is in good hands.",
     message: "We have received your order and the kitchen will take it from here.",
-  },
-  payment_pending: {
-    subject: "Complete payment for your Plateful order",
-    eventLabel: "Payment pending",
-    heading: "Your order is saved.",
-    message: "Complete secure payment to send your order to the kitchen.",
   },
   payment_paid: {
     subject: "Payment received for your Plateful order",
@@ -74,8 +64,8 @@ const formatDateTime = (value) => {
   }).format(date);
 };
 
-const getExploreMenuUrl = () =>
-  new URL("/#explore-menu", new URL(FRONTEND_URL)).toString();
+const EXPLORE_MENU_URL = "https://plateful-food.vercel.app/";
+const getExploreMenuUrl = () => EXPLORE_MENU_URL;
 
 const getImageUrl = (image) => {
   if (typeof image !== "string" || !image.trim()) return "";
@@ -153,19 +143,18 @@ const getAddressLines = (address = {}) => {
 };
 
 const getPaymentStatus = (order, eventType) => {
-  if (eventType === "payment_pending") return "Awaiting payment";
-  if (eventType === "payment_failed") return "Not completed";
+  if (eventType === "payment_failed") return "Failed";
   if (eventType === "payment_paid") return "Paid";
   if (order.paymentMethod === "cod") return "Cash on delivery";
   if (order.payment === true || order.paymentStatus === "paid") return "Paid";
-  if (order.paymentStatus === "failed") return "Not completed";
-  return "Awaiting payment";
+  if (order.paymentStatus === "failed") return "Failed";
+  return "Not available";
 };
 
 const buildOrderEmailParams = (
   order,
   eventType,
-  { checkoutUrl = "", eventDate = new Date() } = {}
+  { eventDate = new Date(), recipientEmail = "" } = {}
 ) => {
   if (!order || !Array.isArray(order.items)) {
     throw new Error("Order email requires an order with item details.");
@@ -206,21 +195,13 @@ const buildOrderEmailParams = (
 
   const address = order.address || {};
   const isCod = order.paymentMethod === "cod";
-  const isPaymentPending = eventType === "payment_pending";
   const isPaymentFailed = eventType === "payment_failed";
   const isPaymentPaid = eventType === "payment_paid";
-  const orderStatus = isPaymentPending
-    ? "Awaiting Payment"
-    : isPaymentFailed
-      ? "Payment Failed"
-      : isPaymentPaid
-        ? "Food Processing"
-        : order.status || "Order received";
-  const safeCheckoutUrl = checkoutUrl ? new URL(checkoutUrl) : null;
-  if (safeCheckoutUrl && safeCheckoutUrl.protocol !== "https:") {
-    throw new Error("Payment checkout URLs must use HTTPS.");
-  }
-  const frontendUrl = new URL(FRONTEND_URL);
+  const orderStatus = isPaymentFailed
+    ? "Payment Failed"
+    : isPaymentPaid
+      ? "Food Processing"
+      : order.status || "Order received";
   const deliveryFeePaise =
     Number.isSafeInteger(order.deliveryFeePaise) && order.deliveryFeePaise >= 0
       ? order.deliveryFeePaise
@@ -239,6 +220,10 @@ const buildOrderEmailParams = (
       [address.firstName, address.lastName]
         .filter((part) => typeof part === "string" && part.trim())
         .join(" ") || "there",
+    recipient_email:
+      (typeof address.email === "string" && address.email.trim()) ||
+      (typeof recipientEmail === "string" && recipientEmail.trim()) ||
+      "Not provided",
     order_id: String(order._id || ""),
     order_date: formatDateTime(order.date),
     event_time: formatDateTime(eventDate),
@@ -268,10 +253,7 @@ const buildOrderEmailParams = (
     platform_fee:
       platformFeePaise === null ? "" : formatRupees(platformFeePaise),
     total: formatRupees(amountPaise),
-    show_checkout_cta: isPaymentPending && Boolean(safeCheckoutUrl),
-    checkout_url: safeCheckoutUrl?.toString() || "",
-    order_url: new URL("/myorders", frontendUrl).toString(),
-    explore_menu_url: getExploreMenuUrl(),
+    explore_menu_url: EXPLORE_MENU_URL,
   };
 };
 

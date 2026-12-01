@@ -333,12 +333,6 @@ const placeOrder = async (req, res) => {
 
     order.stripeSessionId = checkoutSession.id;
     await order.save();
-    void sendOrderNotification(
-      order,
-      "payment_pending",
-      { checkoutUrl: checkoutSession.url },
-      "Could not send payment-pending email:"
-    );
 
     return res.json({
       success: true,

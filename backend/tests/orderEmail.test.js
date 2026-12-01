@@ -34,6 +34,7 @@ const order = {
   address: {
     firstName: "Sam",
     lastName: "Customer",
+    email: "sam@example.com",
     street: "12 Garden Road",
     city: "Kolkata",
     state: "West Bengal",
@@ -70,10 +71,8 @@ test("builds organized order details with item images and IST timestamps", () =>
   assert.equal(params.delivery_fee, "Free");
   assert.equal(params.total, "₹563.00");
   assert.equal(params.recipient_name, "Sam Customer");
-  assert.equal(
-    params.explore_menu_url,
-    "https://plateful-food.vercel.app/#explore-menu"
-  );
+  assert.equal(params.recipient_email, "sam@example.com");
+  assert.equal(params.explore_menu_url, "https://plateful-food.vercel.app/");
   assert.deepEqual(params.delivery_address_lines, [
     "12 Garden Road",
     "Kolkata, West Bengal, 700001",
@@ -81,29 +80,15 @@ test("builds organized order details with item images and IST timestamps", () =>
   ]);
 });
 
-test("adds a secure checkout action for pending Stripe payment emails", () => {
-  const params = buildOrderEmailParams(
-    { ...order, payment: false, paymentStatus: "pending" },
-    "payment_pending",
-    { checkoutUrl: "https://checkout.stripe.com/session/secure" }
-  );
-
-  assert.equal(params.show_checkout_cta, true);
-  assert.equal(params.checkout_url, "https://checkout.stripe.com/session/secure");
-  assert.equal(params.payment_status, "Awaiting payment");
-  assert.equal(params.order_status, "Awaiting Payment");
-});
-
-test("labels failed payment emails without showing a checkout action", () => {
+test("labels failed Stripe payment emails", () => {
   const params = buildOrderEmailParams(
     { ...order, payment: false, paymentStatus: "failed" },
     "payment_failed"
   );
 
   assert.equal(params.event_label, "Payment not completed");
-  assert.equal(params.payment_status, "Not completed");
+  assert.equal(params.payment_status, "Failed");
   assert.equal(params.order_status, "Payment Failed");
-  assert.equal(params.show_checkout_cta, false);
 });
 
 test("builds a COD confirmation with the delivery-collection payment label", () => {
@@ -115,17 +100,23 @@ test("builds a COD confirmation with the delivery-collection payment label", () 
   assert.equal(params.event_label, "Order confirmed");
   assert.equal(params.payment_method, "Cash on delivery");
   assert.equal(params.payment_status, "Cash on delivery");
-  assert.equal(params.show_checkout_cta, false);
 });
 
-test("rejects non-HTTPS checkout URLs", () => {
+test("does not build Stripe payment-pending emails", () => {
   assert.throws(
-    () =>
-      buildOrderEmailParams(order, "payment_pending", {
-        checkoutUrl: "javascript:alert(1)",
-      }),
-    /checkout URLs must use HTTPS/
+    () => buildOrderEmailParams(order, "payment_pending"),
+    /Unsupported order email event/
   );
+});
+
+test("uses the account email when the order address has no contact email", () => {
+  const params = buildOrderEmailParams(
+    { ...order, address: { ...order.address, email: "" } },
+    "order_confirmed",
+    { recipientEmail: "account@example.com" }
+  );
+
+  assert.equal(params.recipient_email, "account@example.com");
 });
 
 test("omits non-HTTPS product images while keeping the rest of the email data", () => {

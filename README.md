@@ -29,7 +29,7 @@ Both web apps use React, Vite, React Router, Axios, and CSS. The backend uses No
 - Register and sign in using a password hash and a JWT token.
 - Enter delivery details and begin a Stripe Checkout session.
 - View previous orders and manually refresh delivery-status information.
-- Receive welcome, order-confirmation, and status-update emails through EmailJS when configured.
+- Receive welcome emails, COD confirmations, Stripe payment-success/failure emails, and admin order-status updates through EmailJS when configured.
 
 ## Admin capabilities
 
@@ -135,7 +135,7 @@ Cart and user-order routes use customer JWT middleware. Food management and admi
 ## Current implementation notes
 
 - The checkout return URL is configured with `FRONTEND_URL`; its default is the live Plateful Vercel site.
-- Order emails cover COD confirmations, Stripe payment pending/paid/failed updates, and fulfillment status changes. They include item images, order/payment/delivery details, timestamps, and an Explore menu button. Replace the HTML body in the EmailJS order template with `backend/templates/order-update.html`, set its recipient to `{{to_email}}` and subject to `{{subject}}`, and keep the double-brace variables/sections intact. The Explore menu URL is also sent to the welcome template as `{{explore_menu_url}}`; add a button using that variable to its HTML. Product images use public HTTPS URLs; set `BACKEND_URL` if legacy `/images` links need a different API origin.
+- Order emails are sent for successful COD order creation, Stripe payment success/failure, and actual admin fulfillment-status changes; Stripe checkout-pending emails are not sent. The order template includes item photos, quantities, billing totals/fees, contact and delivery details, payment method/status, timestamps, and one Explore the menu button linking to `https://plateful-food.vercel.app/`. To activate this layout, replace the HTML body in the EmailJS order template matching `EMAILJS_ORDER_TEMPLATE_ID` with `backend/templates/order-update.html`, set its recipient to `{{to_email}}` and subject to `{{subject}}`, and preserve the double-brace variables/sections. The welcome email's existing content remains unchanged. Product images use public HTTPS URLs; set `BACKEND_URL` if legacy `/images` links need a different API origin.
 - `render.yaml` defines static-site services for `frontend/` and `admin/`; it does not define the backend service or its environment variables.
 - The order-status screen fetches the latest status when opened/refreshed; there is no WebSocket/push tracking.
 - Stripe Checkout redirects to Stripe-hosted checkout. The return page retrieves and validates the stored Checkout Session; signed webhooks at `/api/order/webhook` are the authoritative payment/expiry updates. Configure `STRIPE_WEBHOOK_SECRET` in the backend host and subscribe to `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, and `checkout.session.expired`.

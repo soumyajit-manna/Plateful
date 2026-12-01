@@ -82,7 +82,7 @@
 
             <tr>
               <td class="email-gutter" style="padding:18px 36px 8px;">
-                <h2 style="margin:0 0 12px;font-family:Georgia,'Times New Roman',serif;font-size:21px;font-weight:400;color:#292d25;">Your items</h2>
+                <h2 style="margin:0 0 12px;font-family:Georgia,'Times New Roman',serif;font-size:21px;font-weight:400;color:#292d25;">Order details</h2>
                 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="width:100%;border-collapse:collapse;">
                   {{#items}}
                   <tr>
@@ -110,6 +110,7 @@
 
             <tr>
               <td class="email-gutter" style="padding:10px 36px 24px;">
+                <h2 style="margin:0 0 12px;font-family:Georgia,'Times New Roman',serif;font-size:21px;font-weight:400;color:#292d25;">Bill summary</h2>
                 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="width:100%;border-collapse:collapse;">
                   <tr>
                     <td style="padding:7px 0;font-size:13px;color:#65695f;">Subtotal</td>
@@ -146,9 +147,10 @@
                 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="width:100%;border-collapse:collapse;border-radius:14px;background:#f5f4ed;">
                   <tr>
                     <td style="padding:18px 20px;">
-                      <p style="margin:0 0 8px;font-size:11px;font-weight:bold;letter-spacing:1.2px;text-transform:uppercase;color:#777b70;">Delivering to</p>
+                      <p style="margin:0 0 8px;font-size:11px;font-weight:bold;letter-spacing:1.2px;text-transform:uppercase;color:#777b70;">Contact &amp; delivery details</p>
                       <p style="margin:0 0 6px;font-size:14px;font-weight:bold;color:#292d25;">{{recipient_name}}</p>
                       <p style="margin:0;font-size:13px;line-height:1.6;color:#55594f;">
+                        {{recipient_email}}<br>
                         {{#delivery_address_lines}}
                         {{.}}<br>
                         {{/delivery_address_lines}}
@@ -162,14 +164,7 @@
 
             <tr>
               <td align="center" class="email-gutter" style="padding:0 36px 30px;">
-                {{#show_checkout_cta}}
-                <a href="{{checkout_url}}" style="display:inline-block;padding:14px 24px;border-radius:999px;background:#40513b;color:#fffaf3;font-size:14px;font-weight:bold;text-decoration:none;">Complete secure payment</a>
-                {{/show_checkout_cta}}
-                {{^show_checkout_cta}}
-                <a href="{{order_url}}" style="display:inline-block;padding:14px 24px;border-radius:999px;background:#40513b;color:#fffaf3;font-size:14px;font-weight:bold;text-decoration:none;">View my orders</a>
-                {{/show_checkout_cta}}
-                <br>
-                <a href="{{explore_menu_url}}" style="display:inline-block;margin-top:12px;padding:12px 22px;border:1px solid #cdd3bf;border-radius:999px;background:#fffdf8;color:#40513b;font-size:13px;font-weight:bold;text-decoration:none;">Explore menu</a>
+                <a href="{{explore_menu_url}}" style="display:inline-block;padding:14px 24px;border-radius:999px;background:#40513b;color:#fffaf3;font-size:14px;font-weight:bold;text-decoration:none;">Explore the menu</a>
               </td>
             </tr>
 

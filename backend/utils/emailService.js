@@ -44,7 +44,10 @@ const sendWelcomeEmail = (email, name) =>
 const sendOrderEmail = (email, order, eventType, options) =>
   sendTemplateEmail(process.env.EMAILJS_ORDER_TEMPLATE_ID, {
     to_email: email,
-    ...buildOrderEmailParams(order, eventType, options),
+    ...buildOrderEmailParams(order, eventType, {
+      ...options,
+      recipientEmail: email,
+    }),
   });
 
 export { sendWelcomeEmail, sendOrderEmail };
