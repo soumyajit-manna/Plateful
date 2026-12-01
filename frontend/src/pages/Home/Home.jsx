@@ -12,6 +12,22 @@ import { StoreContext } from '../../context/StoreContext'
 import { menu_list } from '../../assets/assets'
 import { foodImageUrl } from '../../utils/foodImageUrl'
 
+const FEATURED_DISH_NAMES = {
+    Combo: 'egg chicken fried rice combo',
+    Salad: 'greek salad',
+    Rolls: 'lasagna rolls',
+    Biryani: 'spiced mutton biryani',
+    Chicken: 'murgh lababdar',
+    Cake: 'cup cake',
+    'Ice Cream': 'fried ice cream',
+    Pizza: 'chicken oriental pizza',
+    'Pure Veg': 'rice zucchini',
+    Sandwich: 'vegan sandwich',
+    Pasta: 'creamy pasta',
+    Deserts: 'fruit ice cream',
+    Noodles: 'somen noodles',
+}
+
 const Home = () => {
 
     const [category, setCategory] = useState('All')
@@ -28,11 +44,13 @@ const Home = () => {
         const categoryItems = food_list.filter(
             (item) => item.category?.trim().toLowerCase() === menuItem.menu_name.toLowerCase()
         )
-        const featuredDish = menuItem.menu_name === 'Pizza'
-            ? categoryItems.find((item) => item.name?.trim().toLowerCase() === 'chicken oriental pizza')
-                || categoryItems.find((item) => item.isAvailable !== false)
-                || categoryItems[0]
-            : categoryItems.find((item) => item.isAvailable !== false) || categoryItems[0]
+        const preferredDishName = FEATURED_DISH_NAMES[menuItem.menu_name]
+        const preferredDish = categoryItems.find(
+            (item) => item.name?.trim().toLowerCase() === preferredDishName
+        )
+        const featuredDish = preferredDish
+            || categoryItems.find((item) => item.isAvailable !== false)
+            || categoryItems[0]
 
         return {
             category: menuItem.menu_name,
