@@ -9,6 +9,7 @@ const orderStages = ['Preparing', 'On its way', 'Delivered']
 
 const getOrderStage = (status = '') => {
     const normalizedStatus = status.toLowerCase()
+    if (normalizedStatus.includes('payment')) return -1
     if (normalizedStatus.includes('delivered')) return 2
     if (normalizedStatus.includes('delivery')) return 1
     return 0
@@ -67,7 +68,10 @@ const MyOrders = () => {
         }
     }
 
-    const activeOrderCount = data.filter((order) => getOrderStage(order.status) < 2).length
+    const activeOrderCount = data.filter((order) => {
+        const stage = getOrderStage(order.status)
+        return stage >= 0 && stage < 2
+    }).length
 
     return (
         <main className='my-orders'>
@@ -145,6 +149,13 @@ const MyOrders = () => {
                         const quantity = orderItems.reduce((total, item) => total + (Number(item.quantity) || 0), 0)
                         const dateLabel = formatOrderDate(order.date)
                         const reference = order._id ? order._id.slice(-6).toUpperCase() : `#${index + 1}`
+                        const paymentLabel = order.paymentMethod === 'cod'
+                            ? (order.payment ? 'Cash collected' : 'Cash due on delivery')
+                            : (order.paymentStatus === 'paid' || order.payment
+                                ? 'Paid online'
+                                : order.paymentStatus === 'failed'
+                                    ? 'Online payment failed'
+                                    : 'Payment pending')
 
                         return (
                             <article
@@ -211,6 +222,7 @@ const MyOrders = () => {
                                         <span className='my-order-detail-label'>ORDER TOTAL</span>
                                         <strong>{currency}{Number(order.amount || 0).toLocaleString('en-IN')}</strong>
                                         <span>{quantity} {quantity === 1 ? 'item' : 'items'}</span>
+                                        <span className='my-order-payment-label'>{paymentLabel}</span>
                                     </div>
                                 </div>
 

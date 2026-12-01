@@ -330,6 +330,14 @@
     font-size: 11px;
 }
 
+.my-order-total > span.my-order-payment-label {
+    display: block;
+    margin-top: 5px;
+    color: #68745a;
+    font-size: 10px;
+    font-weight: 650;
+}
+
 .my-order-progress {
     display: grid;
     grid-template-columns: repeat(3, 1fr);

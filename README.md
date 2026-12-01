@@ -97,6 +97,7 @@ Create `backend/.env` locally (never commit it) or configure the same values in 
 | `MONGO_URI` | MongoDB connection string |
 | `JWT_SECRET` | Secret used to sign and verify login tokens |
 | `STRIPE_SECRET_KEY` | Stripe server-side API key |
+| `STRIPE_WEBHOOK_SECRET` | Signing secret for the Stripe webhook at `/api/order/webhook` |
 | `EMAILJS_SERVICE_ID` | EmailJS service identifier |
 | `EMAILJS_PUBLIC_KEY` | EmailJS public key |
 | `EMAILJS_PRIVATE_KEY` | EmailJS private/access key |
@@ -118,8 +119,10 @@ The repository does not include a `.env` file. Keep all real credentials in loca
 | `GET /api/food/list` | Read menu items |
 | `POST /api/food/add`, `/api/food/remove` | Create/remove menu items |
 | `POST /api/cart/add`, `/remove`, `/get` | Read or change the signed-in user's cart |
-| `POST /api/order/place` | Create an order and start Stripe Checkout |
-| `POST /api/order/verify` | Process the payment-return result |
+| `POST /api/order/place` | Reprice submitted item IDs from MongoDB and create a Stripe or COD order |
+| `POST /api/order/verify` | Authenticated Stripe Checkout Session verification |
+| `POST /api/order/cancel-checkout` | Authenticated cancellation/expiry of an unpaid Checkout Session |
+| `POST /api/order/webhook` | Verify signed Stripe payment and checkout-expiry events |
 | `POST /api/order/userorders` | List the signed-in user's orders |
 | `GET /api/order/list`, `POST /api/order/status` | Admin order listing/status update |
 
@@ -130,7 +133,9 @@ Cart and user-order routes use JWT middleware. The current food-management and a
 - The checkout return URL is configured with `FRONTEND_URL`; its default is the live Plateful Vercel site.
 - `render.yaml` defines static-site services for `frontend/` and `admin/`; it does not define the backend service or its environment variables.
 - The order-status screen fetches the latest status when opened/refreshed; there is no WebSocket/push tracking.
-- Stripe Checkout is used, but the current verification endpoint is not a Stripe webhook and does not independently retrieve/validate a Checkout Session. The order record is created before checkout completes. Review this flow before relying on it for production payment reconciliation.
+- Stripe Checkout redirects to Stripe-hosted checkout. The return page retrieves and validates the stored Checkout Session; signed webhooks at `/api/order/webhook` are the authoritative payment/expiry updates. Configure `STRIPE_WEBHOOK_SECRET` in the backend host and subscribe to `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, and `checkout.session.expired`.
+- Stripe account-level webhook destinations can receive matching events from other projects in the same account. Plateful Checkout Sessions include `metadata.application=plateful-web`; the Plateful webhook acknowledges events without that marker so other projects' payments are not treated as Plateful orders.
+- Cash on delivery is available as a separate payment method. COD orders are created as unpaid and display as cash due on delivery; online orders are not sent to fulfillment until Stripe confirms payment.
 - The admin screens have no login/role protection in this codebase. Add server-side authorization before public use.
 - The API hostname and Render Blueprint service identifiers preserve the old Tomato-era slug. The visible product name is **Plateful**; service hostnames and existing data/file names should only be renamed as a coordinated deployment/data migration.
 

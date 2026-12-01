@@ -7,12 +7,18 @@ import "dotenv/config";
 import cartRouter from "./routes/cartRoute.js";
 import orderRouter from "./routes/orderRoute.js";
 import { uploadsDirectory } from "./utils/uploadStorage.js";
+import { stripeWebhook } from "./controllers/orderController.js";
 
 // app config
 const app = express();
 const port = process.env.PORT || 4000;
 
 // middlewares
+app.post(
+  "/api/order/webhook",
+  express.raw({ type: "application/json" }),
+  stripeWebhook
+);
 app.use(express.json());
 app.use(cors());
 

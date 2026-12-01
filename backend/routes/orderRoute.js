@@ -5,6 +5,7 @@ import authMiddleware from "../middleware/auth.js";
 import {
   listOrders,
   placeOrder,
+  cancelCheckout,
   updateStatus,
   userOrders,
   verifyOrder,
@@ -13,7 +14,8 @@ import {
 const orderRouter = expreess.Router();
 
 orderRouter.post("/place", authMiddleware, placeOrder);
-orderRouter.post("/verify", verifyOrder);
+orderRouter.post("/verify", authMiddleware, verifyOrder);
+orderRouter.post("/cancel-checkout", authMiddleware, cancelCheckout);
 orderRouter.post("/userorders", authMiddleware, userOrders);
 orderRouter.get("/list", listOrders);
 orderRouter.post("/status", updateStatus);

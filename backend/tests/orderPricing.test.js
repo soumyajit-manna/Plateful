@@ -1,0 +1,89 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import {
+  buildOrderItems,
+  calculateOrderAmountPaise,
+  isExpectedAmountCurrent,
+} from "../utils/orderPricing.js";
+import { stripeSessionMatchesOrder } from "../utils/stripeCheckout.js";
+
+const foods = [
+  {
+    _id: "food-1",
+    name: "Veg Bowl",
+    description: "A fresh bowl",
+    price: 125.5,
+    image: "veg-bowl.jpg",
+    category: "Pure Veg",
+  },
+];
+
+test("builds order lines from database prices and combines duplicate cart IDs", () => {
+  const items = buildOrderItems(
+    [
+      { id: "food-1", quantity: 1 },
+      { id: "food-1", quantity: 2 },
+    ],
+    foods
+  );
+
+  assert.equal(items.length, 1);
+  assert.equal(items[0].price, 125.5);
+  assert.equal(items[0].quantity, 3);
+  assert.equal(calculateOrderAmountPaise(items, 2000), 39650);
+  assert.equal(isExpectedAmountCurrent(39650, 39650), true);
+  assert.equal(isExpectedAmountCurrent(39649, 39650), false);
+  assert.equal(isExpectedAmountCurrent("39650", 39650), false);
+});
+
+test("rejects invalid quantities and unavailable menu items", () => {
+  assert.throws(
+    () => buildOrderItems([{ id: "food-1", quantity: 0 }], foods),
+    /invalid item/
+  );
+  assert.throws(
+    () => buildOrderItems([{ id: "deleted-food", quantity: 1 }], foods),
+    /missing or unavailable/
+  );
+});
+
+test("accepts only Stripe sessions matching the order's owner and exact total", () => {
+  const order = {
+    _id: "order-1",
+    userId: "user-1",
+    stripeSessionId: "cs_test_1",
+    amount: 145.5,
+    amountPaise: 14550,
+  };
+  const session = {
+    id: "cs_test_1",
+    mode: "payment",
+    currency: "inr",
+    amount_total: 14550,
+    metadata: {
+      application: "plateful-web",
+      orderId: "order-1",
+      userId: "user-1",
+    },
+  };
+
+  assert.equal(stripeSessionMatchesOrder(order, session), true);
+  assert.equal(
+    stripeSessionMatchesOrder(order, { ...session, amount_total: 14549 }),
+    false
+  );
+  assert.equal(
+    stripeSessionMatchesOrder(order, {
+      ...session,
+      metadata: { ...session.metadata, userId: "other-user" },
+    }),
+    false
+  );
+  assert.equal(
+    stripeSessionMatchesOrder(order, {
+      ...session,
+      metadata: { ...session.metadata, application: "another-project" },
+    }),
+    false
+  );
+});

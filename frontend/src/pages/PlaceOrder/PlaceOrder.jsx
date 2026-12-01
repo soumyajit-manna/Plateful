@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from 'react'
+import { useContext, useEffect, useState } from 'react'
 import './PlaceOrder.css'
 import { toast } from 'react-toastify';
 import axios from 'axios'
@@ -8,7 +8,28 @@ import { useNavigate } from 'react-router-dom';
 
 const PlaceOrder = () => {
 
-    const { getTotalCartAmount, currency, token, food_list, cartItems, url, isInitialDataLoaded } = useContext(StoreContext)
+    const {
+        getTotalCartAmount,
+        currency,
+        token,
+        food_list,
+        cartItems,
+        url,
+        deliveryCharge,
+        setCartItems,
+        isInitialDataLoaded,
+    } = useContext(StoreContext)
+    const [paymentMethod, setPaymentMethod] = useState('stripe')
+    const [isSubmitting, setIsSubmitting] = useState(false)
+    const navigate = useNavigate()
+    const subtotal = getTotalCartAmount()
+    const deliveryFee = subtotal === 0 ? 0 : deliveryCharge
+    const total = subtotal + deliveryFee
+    const itemCount = food_list.reduce((count, item) => count + (cartItems[item._id] || 0), 0)
+    const expectedAmountPaise = food_list.reduce(
+        (amount, item) => amount + Math.round(item.price * 100) * (cartItems[item._id] || 0),
+        0
+    ) + (subtotal === 0 ? 0 : deliveryCharge * 100)
 
     const [data, setData] = useState({
         firstName: '',
@@ -31,33 +52,45 @@ const PlaceOrder = () => {
 
     const placeOrder = async (e) => {
         e.preventDefault()
-        let orderItems = [];
-        food_list.map((item) => {
-            if (cartItems[item._id] > 0) {
-                let itemInfo = item;
-                itemInfo["quantity"] = cartItems[item._id];
-                orderItems.push(itemInfo)
+        if (isSubmitting) return
+
+        const items = Object.entries(cartItems)
+            .filter(([, quantity]) => quantity > 0)
+            .map(([id, quantity]) => ({ id, quantity }))
+
+        setIsSubmitting(true)
+        try {
+            const response = await axios.post(
+                url + '/api/order/place',
+                {
+                    address: data,
+                    items,
+                    paymentMethod,
+                    expectedAmountPaise,
+                },
+                { headers: { token } }
+            )
+
+            if (!response.data.success) {
+                throw new Error(response.data.message || 'We could not place your order.')
             }
-        })
 
-        let orderData = {
-            address: data,
-            items: orderItems,
-            amount: getTotalCartAmount() + 20
-        }
-        let response = await axios.post(url + '/api/order/place', orderData, { headers: { token } })
+            if (paymentMethod === 'cod') {
+                setCartItems({})
+                toast.success('Order placed. Please pay in cash when it is delivered.')
+                navigate('/myorders')
+                return
+            }
 
-        if (response.data.success) {
-            const { session_url } = response.data
-            window.location.replace(session_url)
-        }
-        else {
-            toast.error("Something Went Wrong")
+            if (!response.data.session_url) {
+                throw new Error('Stripe did not provide a checkout link. Please try again.')
+            }
+            window.location.assign(response.data.session_url)
+        } catch (error) {
+            toast.error(error.response?.data?.message || error.message || 'We could not place your order.')
+            setIsSubmitting(false)
         }
     }
-    const navigate = useNavigate()
-    const subtotal = getTotalCartAmount()
-
     useEffect(() => {
         if (!isInitialDataLoaded) return
 
@@ -68,10 +101,6 @@ const PlaceOrder = () => {
             navigate('/cart')
         }
     }, [isInitialDataLoaded, token, subtotal, navigate])
-
-    const deliveryFee = subtotal === 0 ? 0 : 20
-    const total = subtotal + deliveryFee
-    const itemCount = food_list.reduce((count, item) => count + (cartItems[item._id] || 0), 0)
 
     return (
         <form onSubmit={placeOrder} className='place-order'>
@@ -136,7 +165,7 @@ const PlaceOrder = () => {
                                 name='email'
                                 onChange={onChangeHandler}
                                 value={data.email}
-                                type='text'
+                                type='email'
                                 autoComplete='email'
                                 placeholder='you@example.com'
                             />
@@ -222,19 +251,53 @@ const PlaceOrder = () => {
                                 name='phone'
                                 onChange={onChangeHandler}
                                 value={data.phone}
-                                type='text'
+                                type='tel'
                                 autoComplete='tel'
                                 placeholder='Your contact number'
                             />
                         </div>
                     </div>
+
+                    <fieldset className='place-order-payment-method'>
+                        <legend>Choose how to pay</legend>
+                        <label className={paymentMethod === 'stripe' ? 'is-selected' : ''}>
+                            <input
+                                type='radio'
+                                name='paymentMethod'
+                                value='stripe'
+                                checked={paymentMethod === 'stripe'}
+                                disabled={isSubmitting}
+                                onChange={() => setPaymentMethod('stripe')}
+                            />
+                            <span>
+                                <strong>Pay online with Stripe</strong>
+                                <small>Secure card and other available payment methods</small>
+                            </span>
+                        </label>
+                        <label className={paymentMethod === 'cod' ? 'is-selected' : ''}>
+                            <input
+                                type='radio'
+                                name='paymentMethod'
+                                value='cod'
+                                checked={paymentMethod === 'cod'}
+                                disabled={isSubmitting}
+                                onChange={() => setPaymentMethod('cod')}
+                            />
+                            <span>
+                                <strong>Cash on delivery</strong>
+                                <small>Pay in cash when your order arrives</small>
+                            </span>
+                        </label>
+                    </fieldset>
                 </section>
 
                 <aside className='place-order-right' aria-labelledby='order-summary-title'>
                     <div className='place-order-progress' role='group' aria-label='Checkout progress'>
                         <span className='is-current'><b>01</b> Delivery</span>
                         <span className='place-order-progress-line' aria-hidden='true' />
-                        <span><b>02</b> Payment</span>
+                        <span className={paymentMethod === 'cod' ? 'is-current' : ''}>
+                            <b>02</b> {paymentMethod === 'cod' ? 'Cash on delivery' : 'Online payment'}
+                        </span>
                     </div>
 
                     <p className='place-order-summary-eyebrow'>A LITTLE SOMETHING DELICIOUS</p>
@@ -259,12 +322,18 @@ const PlaceOrder = () => {
                         <strong>{currency}{total}</strong>
                     </div>
 
-                    <button className='place-order-submit' type='submit'>
-                        Continue to payment
+                    <button className='place-order-submit' type='submit' disabled={isSubmitting}>
+                        {isSubmitting
+                            ? 'Placing your order…'
+                            : paymentMethod === 'cod'
+                                ? 'Place COD order'
+                                : 'Continue to Stripe'}
                         <span aria-hidden='true'>↗</span>
                     </button>
                     <p className='place-order-secure-note'>
-                        Your order details are ready. Payment follows in the next step.
+                        {paymentMethod === 'cod'
+                            ? 'No online payment is taken. Please pay the delivery person in cash.'
+                            : 'You will be redirected to Stripe to complete payment securely.'}
                     </p>
                 </aside>
             </div>

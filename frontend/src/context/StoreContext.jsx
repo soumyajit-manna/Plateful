@@ -12,7 +12,7 @@ const StoreContextProvider = (props) => {
     const [token, setToken] = useState("")
     const [isInitialDataLoaded, setIsInitialDataLoaded] = useState(false)
     const currency = "₹";
-    const deliveryCharge = 50;
+    const deliveryCharge = 20;
 
     const addToCart = async (itemId) => {
         if (!cartItems[itemId]) {

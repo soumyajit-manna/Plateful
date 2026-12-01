@@ -244,6 +244,45 @@
     transform: translateY(-2px);
 }
 
+.verify-actions {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.verify-retry {
+    border: 0;
+    cursor: pointer;
+    font: inherit;
+}
+
+.verify-retry {
+    min-height: 48px;
+    padding: 0 18px;
+    color: #e6e9d8;
+    background: transparent;
+    border: 1px solid rgba(230, 233, 216, 0.35);
+    border-radius: 99px;
+    font-size: 13px;
+    font-weight: 650;
+}
+
+.verify-retry:disabled {
+    cursor: wait;
+    opacity: 0.7;
+}
+
+.verify-emblem--pending {
+    color: #fff5df;
+    background: linear-gradient(145deg, #827556, #5f5137);
+    font-family: "DM Serif Display", Georgia, serif;
+    font-size: 32px;
+}
+
 .verify-return:focus-visible {
     outline: 2px solid #d6ddba;
     outline-offset: 4px;
@@ -314,6 +353,15 @@
     .verify-copy {
         margin-top: 14px;
         font-size: 13px;
+    }
+
+    .verify-actions {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .verify-actions > * {
+        width: 100%;
     }
 }
 

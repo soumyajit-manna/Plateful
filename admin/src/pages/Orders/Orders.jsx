@@ -61,6 +61,13 @@ const Order = ({ url }) => {
                                 <p>{order.address.city + ", " + order.address.state + ", " + order.address.country + ", " + order.address.zipcode}</p>
                             </div>
                             <p className='order-item-phone'>{order.address.phone}</p>
+                            <p className='order-item-payment'>
+                                Payment: {order.paymentMethod === 'cod'
+                                    ? (order.payment ? 'Cash collected' : 'Cash on delivery — collect at door')
+                                    : (order.paymentStatus === 'paid' || order.payment
+                                        ? 'Paid online'
+                                        : 'Online payment pending')}
+                            </p>
                         </div>
                         <p>Items : {order.items.length}</p>
                         <p>₹{order.amount}</p>

@@ -1,13 +1,3 @@
-// import mongoose from "mongoose";
-
-// export const connectDB = async () => {
-//   await mongoose
-//     .connect(
-//       "mongodb+srv://mannasoumyajit47:tomato@cluster0.wjswu.mongodb.net/food-delivery"
-//     )
-//     .then(() => console.log("DB Connected"));
-// };
-
 import mongoose from "mongoose";
 import dotenv from "dotenv";
 
