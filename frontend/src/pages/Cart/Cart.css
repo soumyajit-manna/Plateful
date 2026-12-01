@@ -706,7 +706,7 @@
 
 .cart-page a:focus-visible,
 .cart-page button:focus-visible,
-.cart-page input:focus-visible {
+.cart-page input:focus-visible:not(#cart-promo-code) {
     outline: 2px solid #82906a;
     outline-offset: 3px;
 }
