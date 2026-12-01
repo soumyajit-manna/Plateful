@@ -15,10 +15,6 @@ const Footer = () => {
             <div className="footer-inner">
                 <div className="footer-hero">
                     <div className="footer-hero-copy">
-                        <p className="footer-eyebrow">
-                            <span className="footer-eyebrow-dot" aria-hidden="true" />
-                            GOOD FOOD, GOOD MOOD
-                        </p>
                         <h2>
                             Make room for
                             <span> something delicious.</span>
