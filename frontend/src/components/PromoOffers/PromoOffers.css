@@ -454,12 +454,30 @@
     }
 
     .home-promos-offers {
-        gap: 10px;
+        display: flex;
+        gap: 12px;
+        overflow-x: auto;
+        padding: 6px 2px 14px;
+        overscroll-behavior-x: contain;
+        scroll-snap-type: x mandatory;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .home-promos-offers::-webkit-scrollbar {
+        display: none;
     }
 
     .home-promo-card {
+        flex: 0 0 min(86%, 320px);
         padding: 14px;
-        border-radius: 18px;
+        border-radius: 20px;
+        scroll-snap-align: start;
+        scroll-snap-stop: always;
+    }
+
+    .home-promo-card:hover {
+        transform: none;
     }
 
     .home-promo-discount {
@@ -467,12 +485,12 @@
     }
 
     .home-promo-code-row {
-        align-items: flex-start;
-        flex-direction: column;
+        align-items: center;
+        flex-direction: row;
     }
 
     .home-promo-code-row button {
-        width: 100%;
+        width: auto;
     }
 
     .home-promos-footnote {
@@ -485,23 +503,6 @@
 @media (max-width: 390px) {
     .home-promos {
         padding: 23px 15px;
-    }
-
-    .home-promos-offers {
-        grid-template-columns: 1fr;
-    }
-
-    .home-promo-card {
-        padding: 18px;
-    }
-
-    .home-promo-code-row {
-        align-items: center;
-        flex-direction: row;
-    }
-
-    .home-promo-code-row button {
-        width: auto;
     }
 }
 
